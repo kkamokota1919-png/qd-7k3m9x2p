@@ -284,6 +284,24 @@ aside{border-left:1px solid var(--line);min-width:0;background:linear-gradient(1
 #tileBook.live b{padding:0}
 #chartTitle~.spacer+span{flex-shrink:1;overflow:hidden;text-overflow:ellipsis}
 #lagPlot{height:124px}
+.top .bar:has(#costAsOf){gap:6px;padding-inline:9px}
+.top .bar:has(#costAsOf) .chip{display:none}
+.report>.row:first-child .snapTag,.report>.row:first-child span{font-size:10px}
+.report>.row:first-child small{display:none}
+@media(max-width:375px){.report>.row:first-child{gap:2px}.report>.row:first-child span{font-size:9px}}
+.probStage{position:relative}
+#scenarioDot{position:absolute;transform:translate(-50%,-50%);color:var(--green);transition:left .15s ease-out,top .15s ease-out;pointer-events:none}
+#ranges.gridLive button{height:33px;line-height:14px}
+#ranges.gridLive>div{z-index:1}
+#ranges.gridLive button span{white-space:pre}
+#heat button span{transition:background-color .15s}
+#fanReference{position:absolute;left:65px;right:29.6%;height:1px;border-top:1px dashed #f6bd64aa;transition:top .15s ease-out;pointer-events:none}
+#fanReference b{position:absolute;top:-16px;left:3px;font:10px var(--mono);color:var(--gold);background:#100c1aaa}
+.fanStage{position:relative}
+#lagNote{padding-inline:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1570px){#ranges.gridLive button{font-size:10px}.bar:has(#costAsOf){font-size:0}.bar:has(#costAsOf) #costAsOf{font-size:10px}}
+@media(max-width:979px){.lvTop{flex-wrap:wrap}#lagNote{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#scenarioDot,#fanReference,#heat button span{transition:none}}
 #candleKey span{min-width:0}
 #chartAsOf,#lagAsOf,#mixAsOf,#matrixAsOf,.bar .snapTag{flex-shrink:0}
 .bar:has(#fvTitle) #coneAsOf+span,.bar:has(#pathCount) #fanAsOf+span{overflow:hidden;text-overflow:ellipsis}
@@ -457,6 +475,129 @@ aside{border-left:1px solid var(--line);min-width:0;background:linear-gradient(1
   .desk .bar button{padding-inline:3px}
 }
 
+/* Keep the two controls inside their existing panel bars. */
+.qp-price-panel{container-type:inline-size}
+.qp-tools{display:inline-flex;align-items:stretch;align-self:stretch}
+.qp-tools button{min-width:30px;color:var(--dim);font:12px var(--mono);touch-action:manipulation}
+.qp-tools button[aria-pressed=true]{background:#241c3d;color:white;box-shadow:inset 0 -2px var(--cyan)}
+.qp-tools button:disabled{cursor:default;opacity:.4}
+.qp-tools svg{display:block;margin:auto}
+.qp-stage{position:relative;min-width:0}
+.qp-price-panel canvas{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.qp-price-panel canvas:focus-visible{outline:1px solid var(--cyan);outline-offset:-1px}
+.qp-price-panel canvas.dragging{cursor:grabbing}
+.qp-home{position:absolute;right:7px;bottom:3px;background:#241c3d;color:var(--cyan);border:1px solid #554061;border-radius:4px;min-height:28px;padding:0 7px;font-size:12px;touch-action:manipulation}
+.qp-probe,.qp-probe>*{position:absolute;pointer-events:none;user-select:none}
+.qp-probe{inset:0;font:11px var(--mono);color:#f4fbff}
+.qp-probe .qp-v{width:1px;border-left:1px dashed #bdefffb5;top:0;bottom:17px}
+.qp-probe .qp-h{height:1px;border-top:1px dashed #bdefffb5;left:9px;right:67px}
+.qp-probe .qp-time,.qp-probe .qp-level{background:#31659c;padding:2px 4px;line-height:14px;text-align:center;white-space:nowrap}
+.qp-probe .qp-time{bottom:0;width:96px}
+.qp-probe .qp-level{right:3px;min-width:66px;font-size:12px}
+.qp-probe output{bottom:100%;left:0;right:0;height:24px;background:#100c19;line-height:24px;text-align:center;white-space:nowrap}
+@container (max-width:610px){
+  .top .qp-price-panel .bar{gap:5px;padding-inline:8px}
+  .qp-price-panel .bar h2 small,.qp-price-panel .bar .spacer+span:not(#asof),.qp-price-panel #tickerId{display:none}
+  .qp-price-panel #candleKey{padding-inline:7px;gap:3px;font-size:11px}
+}
+@container (max-width:475px){
+  .qp-price-panel #asof,.qp-price-panel .bar .chip:not(#fresh),.qp-price-panel #candleKey span:last-child{display:none}
+  .qp-price-panel #symbol{max-width:135px;font-size:12px}
+  .qp-price-panel .bar h2{font-size:13px}
+  .qp-tools button{min-width:26px;font-size:11px}
+}
+@container (max-width:400px){
+  .top .qp-price-panel .bar{gap:3px;padding-inline:5px}
+  .qp-price-panel #symbol{max-width:123px}
+  .qp-price-panel #move{display:none}
+  .qp-price-panel #candleKey{font-size:10px}
+  .qp-probe output{font-size:10px}
+}
+@container (max-width:347px){
+  .qp-price-panel #symbol{max-width:108px}
+  .qp-price-panel .bar #fresh,.qp-price-panel #last{display:none}
+  .qp-probe output{letter-spacing:-.5px}
+}
+
+/* Same terminal bars, mono numbers and palette. */
+@media(max-width:1570px){header{gap:10px}.metrics{gap:3px}.metrics .hyp{display:none}nav button{padding-inline:8px}}
+@media(max-width:1320px){.metrics>span:nth-child(n+4){display:none}header .sub{display:none}}
+@media(max-width:1130px){header .metrics{display:none}header{justify-content:space-between}}
+@media(max-width:730px){header nav{width:100%;order:4}header nav button{flex:1 0 auto;min-height:32px}.stamp{order:3}}
+@media(max-width:370px){header nav button{padding-inline:3px;font-size:10px}}
+#plans{min-height:calc(100vh - 69px);align-content:start}
+.planGrid,.planStack{display:grid;gap:7px;align-content:start;min-width:0}
+.planGrid{grid-template-columns:1fr 1.12fr 1fr;align-items:start}
+.planBar button{padding:4px 10px}
+#planOverview{display:none}
+.planCols,#planRows button{display:grid;width:100%;grid-template-columns:1.5fr .93fr .55fr 1.1fr .85fr;align-items:center;text-align:left;
+ padding:0 16px;gap:5px;border-bottom:1px solid var(--hair);font-size:14px;min-height:47px}
+.planCols{font-size:12px;color:var(--dim);min-height:34px}
+.planCols>span:last-child,#planRows button>span:last-child{text-align:right;font-size:12px}
+#planRows button.active{background:#26203a;box-shadow:inset 3px 0 var(--cyan)}
+#planRows .active b:first-child{color:var(--cyan)}
+#planRows small{display:block;font:11px var(--mono);margin:0}
+#plans p{font:14px/1.7 var(--sans);color:var(--dim);margin:10px 0 0;white-space:normal}
+#planList p{padding:4px 16px 16px}
+.planStack section>div:not(.bar){padding:14px 18px;font-size:14px;line-height:1.65}
+#plans .bar{min-height:38px;height:auto;flex-wrap:wrap}
+.biasLine,.zoneLine,.scaleKey,.factorSum{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.biasLine{margin:5px 0 11px}.biasLine strong{font-size:25px;font-family:var(--sans);font-weight:bold}
+.biasLine>b{font-size:21px}.biasLine>.chip{margin-left:auto;font-size:13px}
+.zoneLine{margin:16px 0 4px}.zoneLine b{font-size:16px}
+.levelScale{position:relative;height:16px;margin:13px 0 6px;background:linear-gradient(transparent 48%,var(--line) 48% 55%,transparent 55%)}
+.levelScale>*{position:absolute;top:0;bottom:0;transition:left .16s,width .16s}
+.levelScale span{background:#7ebeff25;border-inline:1px solid var(--blue)}
+.levelScale b{background:#f6bd6455;border-inline:1px solid var(--gold)}
+.levelScale i{height:22px;top:-3px;color:var(--cyan);width:3px;border-radius:0}
+.scaleKey{justify-content:space-between;font-size:11px;gap:3px;color:var(--dim)}
+.levels>div{display:grid;grid-template-columns:.8fr 1.2fr 1.2fr;align-items:center;gap:5px;min-height:42px;border-bottom:1px solid var(--hair)}
+.levels>div>span{color:var(--dim)}
+.levels>div>b{text-align:right}.levels small{display:inline-block;font:12px var(--mono)}
+.factor{display:grid;grid-template-columns:1.1fr 1.35fr .95fr 44px;gap:7px;align-items:center;min-height:44px;border-bottom:1px solid var(--hair)}
+.factor>div{background:linear-gradient(90deg,#34284180 49%,var(--dim) 49% 51%,#34284180 51%);height:6px;position:relative}
+.factor>div b{position:absolute;height:6px;transition:left .15s,width .15s}
+.factor>b{text-align:right}.factor small{margin:0}
+.factorSum,.moveNotes{margin-top:12px;font-size:13px;color:var(--dim)}
+#guide{padding:0;border:none;background:var(--card);color:var(--fg);width:min(790px,96vw);max-height:91vh;max-height:91dvh;overscroll-behavior:contain}
+#guide::backdrop{background:#05050cd9}#guide section{overflow:visible}
+#guide .bar{position:sticky;top:0;z-index:1;height:48px}
+#guide .bar small{display:inline}
+#guide button{height:32px;font-size:12px}
+#guide article{font:15px/1.75 var(--sans);padding:2px 21px 24px;overflow-wrap:anywhere}
+#guide h3{color:var(--cyan);margin:1em 0 .4em}
+#guide p{margin:.6em 0}
+#guide details{border-top:1px solid var(--line);padding:7px 0}
+#guide summary{cursor:pointer;color:var(--blue);font-weight:600;padding:5px 0}
+#guide b{color:var(--gold)}
+#guide a{color:var(--cyan)}
+@media(max-width:1570px){
+  .planCols,#planRows button{padding-inline:10px;font-size:12px}
+  .planStack section>div:not(.bar){padding:12px;font-size:13px}
+  .factor{grid-template-columns:1fr 1.2fr .8fr 40px;gap:4px}
+}
+@media(max-width:1210px){
+  .planGrid{grid-template-columns:1fr 1.15fr}
+  .planStack:last-child{grid-column:2}
+  #planList{grid-row:1 / span 2}
+}
+@media(max-width:979px){
+  .planGrid{display:flex;flex-direction:column}
+  .planGrid>*{width:100%}
+  #planList{order:3}#planOverview{display:inline-block}
+  #plans .bar{padding:6px 10px;gap:6px}.planBar .spacer,.planBar h2 small{display:none}
+  #plans .planBar{justify-content:space-between}.planBar select{font-size:12px;max-width:142px}
+  .planBar button{padding:6px}.planBar h2{width:100%}
+  #planSource{font-size:11px}#plans p{font-size:13px}
+  .factor{grid-template-columns:1fr 1.2fr .55fr 38px;font-size:12px}
+  .zoneLine{gap:3px 6px}.zoneLine b{font-size:13px}
+  .levels>div{min-height:38px}.levels>div b{font-size:12px}.levels small{font-size:11px}
+  .biasLine{gap:6px}.biasLine strong{font-size:22px}.biasLine .chip{font-size:11px}
+  .planCols,#planRows button{grid-template-columns:1.1fr 1fr .5fr 1.25fr .68fr;gap:3px;padding-inline:7px}
+  #guide article{font-size:14px;padding-inline:14px}
+}
+@media(prefers-reduced-motion:reduce){.levelScale>*,.factor>div b{transition:none}}
+
 </style>
 </head>
 <body>
@@ -472,10 +613,45 @@ aside{border-left:1px solid var(--line);min-width:0;background:linear-gradient(1
   </div>
   <div class="metrics" id="metrics"></div>
   <div class="stamp"><div class="green"><i></i> <span id="streamStatus">STALE · SNAPSHOT</span> <b id="replay"></b></div><time id="snapshotTime"></time></div>
-  <nav><button class="active" id="terminalTab">TERMINAL</button><button id="deepTab" title="Yahoo OOS snapshot">DEEP DIVE <span>↗</span></button></nav>
+  <nav><button class="active" id="terminalTab">TERMINAL</button><button id="deepTab" title="Yahoo OOS snapshot">DEEP DIVE <span>↗</span></button><button id="planTab">TRADE PLAN</button><button id="guideTab">読み方</button></nav>
 </header>
+<main id="plans" hidden>
+  <section>
+    <div class="bar planBar"><h2>TRADE PLAN <small>売買シナリオ</small></h2><select id="planSelect" aria-label="プランの銘柄"></select>
+      <button class="chip" id="goChart">チャートへ ↗</button><button class="chip" id="planOverview">一覧へ ↓</button>
+      <em class="spacer"></em><span id="planSource"></span><span class="hyp">判断補助・発注なし</span></div>
+  </section>
+  <div class="planGrid">
+    <section id="planList">
+      <div class="bar"><h2>MARKET BIAS</h2><span>優勢度順</span><em class="spacer"></em><span>0 – 100</span></div>
+      <div class="planCols"><span>銘柄 / 配信元</span><span>方向</span><span>強さ</span><span class="right">Bid</span><span>判定</span></div>
+      <div id="planRows"></div>
+      <p>銘柄を選ぶと TERMINAL も切り替わります。強さは複数の指標が同じ方向を示す度合いです。勝率ではありません。</p>
+    </section>
+    <div class="planStack">
+      <section><div class="bar"><h2 id="planName"></h2><em class="spacer"></em><span id="planStamp"></span></div>
+        <div id="planAction"></div></section>
+      <section><div class="bar"><h2>SCENARIOS</h2><span>検討水準と損益比</span><em class="spacer"></em><span class="hyp">仮定</span></div>
+        <div id="planLevels"></div></section>
+    </div>
+    <div class="planStack">
+      <section><div class="bar"><h2>SCORE</h2><span>優勢度の内訳</span><em class="spacer"></em><span class="down">売</span><span class="up">買</span></div>
+        <div id="planFactors"></div></section>
+      <section><div class="bar"><h2>NEWS</h2><span>重要指標・関連ニュース</span></div><div id="planEvent"></div></section>
+      <section><div class="bar"><h2>EA</h2><span>直近の制御状態</span></div><div id="planEA"></div></section>
+      <section><div class="bar"><h2>AI 解説</h2><span>サーバー配信</span></div><div id="planAI"></div></section>
+    </div>
+  </div>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <section><div class="bar"><h2 id="guideTitle">GUIDE <small>ダッシュボードの読み方</small></h2>
+  <em class="spacer"></em><button id="closeGuide" class="chip">閉じる ×</button></div>
+  <article><p>まず銘柄と配信元を合わせ、価格の時刻と重要指標を確認します。次に TRADE PLAN で「見送り」の理由を読み、最後にチャートで検討帯と無効水準を確かめます。時刻は日本時間（JST）です。</p><p><b>守るルール</b>　口座全体のハードストップは DD 20% のみ。損失を取り返すためにサイズを上げない。日次ストップは設けない。OANDA と XS の価格・建玉・EA 判断を混ぜない。ここでの見送りは個々の案への注意で、注文や運用設定の変更は行いません。</p><details><summary>配信元と遅延 ｜ LIVE・FALLBACK・STALE</summary><p>LIVE (MT5) は kotaro が受け取った Bid と Ask。上段の銘柄を押すと表示が連動します。OANDA は為替6銘柄、XS は金・株価指数・原油・BTCの8銘柄です。XS の SPX は US500s、DJI は US30s。価格の横で配信元と時刻を必ず確認します。</p><p>MT5→描画は選択銘柄の直近の価格更新から描画後の次フレームまでの概算です。端末の時計差を含みます。サンプリングの間の全ティックを表示する仕組みではありません。</p><p>FALLBACK はブラウザの公開価格で、遅延や別商品への代替があります。STALE は古いデータです。通信断や銘柄ごとの鮮度切れでは MT5 チャートと分析の時刻を確認し、再接続まで売買案は保留にします。公開価格を MT5 の足に足しません。</p></details><details><summary>MARKET・ローソク足・ヒートマップ</summary><p>PC はチャート上のホイールでカーソル位置を拡大縮小し、ドラッグで移動、ダブルクリックでリセットします。スマホでは2本指で拡大縮小、横にスワイプで時間移動、縦でページをスクロール。タップか長押しで十字線、ダブルタップでリセットします。「最新」で右端に戻ります。</p><p>十字線は始値・高値・安値・終値と足の開始時刻を示します。M5 は M1 を5分単位で集計。最新足は未確定です。H1 で方向を見て、M5 で検討帯に触れた後の終値を確かめます。短い EMA9 と長い EMA21 の間隔、カルマンの推定水準、直近の高安を見比べます。線の交差だけでは判断しません。</p><p>MARKET の DD は最近の高値からの価格下落率で、口座 DD とは別です。Hurst と VR は値動きの持続性の参考値です。ヒートマップは直近24本の変化率と1時間の予想変動率。変化の方向と、普段より大きな値動きかを分けて読みます。</p></details><details><summary>COST EDGE・GARCH・確率</summary><p>4時間の予想絶対値幅は √(2/π) × 4時間の σ。これを Ask−Bid で割った倍率が COST EDGE です。1倍未満なら値幅がスプレッドに届かず見送り。1〜2倍は余裕が小さく、2倍以上でも手数料・滑りや方向の外れは残ります。</p><p>σ は予測変動幅の目安です。GARCH は予測、RV 24 は直近24本の実現変動率。形成中の足を使う末尾は暫定です。EGARCH は上下の非対称性も考慮した別の推定で、最終フィット基準です。Vol rank は推定時の分布内順位、z は48本の対数価格の位置、ADF p は平均回帰を検討する補助値です。</p><p>P(ΔP &gt; cost) は1時間の上昇がスプレッドを超える片側確率です。正規分布で平均を zσ と仮定し、数字は z=0。動く点は直前の確定終値からの変化を σ で割って z に置いた仮定です。売買の勝率には使えません。</p></details><details><summary>FAIR VALUE・レンジ表・MONTE CARLO</summary><p>扇の中心は今の Bid。過去14本の動きに続けて、1・4・24時間先の予測幅を表示します。表は上段が＋1σ、下段が−1σの価格、COST はスプレッドです。予定する利幅が予測帯から大きく離れるなら、時間軸と根拠を見直します。帯を超える値動きも起こります。</p><p>MONTE CARLO はフィット時の GARCH で384通りの仮想経路を作り、最新価格に合わせ直します。黄色の破線は直前の確定 H1 終値で、横に現在までの変化率を示します。24時間後の P05・P50・P95 は低い方から5・50・95%の位置。中央の偏りと両端の幅を見ます。表示された線は一部で、最大損失を示しません。Fit 時刻と価格の更新時刻は異なります。</p></details><details><summary>LEAD–LAG・MARKET GRAPH・市場の広がり</summary><p>同一ブローカーの確定 H1 リターンで、±12時間から相関の絶対値が最大の組を探します。τ が負なら相手が先行、正なら選択銘柄が先行、0 は同時です。ρ の符号と直近24組の安定性を見ます。リングは同時点の形成中の動きで、確定相関には含めません。偶然の一致もあります。</p><p>3D グラフでは銘柄やイベントを選んで関連先を確認します。線には過去の研究上の関係も含まれ、因果を表しません。Up / Down は24本前より上か下かを銘柄数で示します。市場の取引時間が違うため、同じ時刻の比較とは限りません。MOTION は背景演出です。</p></details><details><summary>NEWS・REPORT・EA・ログ</summary><p>NEWS は銘柄で絞り、重要指標の残り時間と通貨を確認します。印のある足と発表後 5・15・60 分の変化を照合します。空欄は時間未到来かデータ不足。記事の関連付けは推定で、カレンダーの予定だけが指標の時間判定に入ります。配信範囲外や臨時ニュースにも注意します。</p><p>REPORT と右側の履歴で価格・モデル・EA の各時刻を照合します。OUTPUT は配信、MODELS は分析、EA は直近状態、RUNLOG は稼働の記録。EA はブローカーと銘柄が一致するゲートの最終報告です。ON は約定を意味しません。OFF・状態不明・古い表示をプランで上書きしません。</p></details><details><summary>MODEL DESK・DEEP DIVE</summary><p>DECISION TREE は価格の鮮度、値幅対コスト、変動率順位、モデル候補と EA 状態を比較します。REGIME MIX は HMM の静穏・通常・荒れの確率。通常は12本平均で、RAW は平滑化前です。VOL MATRIX で銘柄間の差を見ます。形成中の暫定判定と、サーバーで確定した EA 入力は異なる場合があります。</p><p>MODEL WHEEL、QUANT-BOT、LEADERBOARD と DEEP DIVE は Yahoo の過去の標本外検証（OOS）です。モデル別の精度、費用控除後の平均 R、取引数、期間を一緒に確認します。検証例がない銘柄もあります。過去のシミュレーションやリスク試算を現在の発注許可やサイズに使いません。</p></details><details><summary>TRADE PLAN ｜ 何を待ち、どこで見直すか</summary><p>一覧は強さ順です。銘柄を選ぶと TERMINAL も連動します。まず配信状態と見送り理由、次に強さの内訳と EA を比較します。中立なら買いと売りを比較するだけです。重要指標の30分前から15分後、指標配信不明、コスト不明・倍率1未満、ショック、古い価格、無効水準到達でも見送ります。</p><p>検討帯は直前の確定 H1 の EMA21 を中心に、フィット時の1時間 σ の ±0.25 倍です。買い優勢なら帯に触れた後の M5 終値が上限を超えるか、売り優勢なら下限を割るかを確認します。帯から離れた価格を追いません。プラン B は優勢が反転してから再検討する逆方向の案です。</p><p>SL は直近6本の確定 H1 の安値・高値の外へ 0.2σ 置き、中心からの距離を少なくとも 1σ または ATR14（14本の真の値幅の平均）の大きい方にします。その距離が 1R。TP1 は 1R と1時間の同方向の帯端、TP2 は 2R と4時間の帯端のうち、それぞれ遠い方です。表示 R は費用控除前です。無効水準に届いたらその案を破棄し、新しいデータで見直します。</p><p>実際の EA は独立した既存ルールで動きます。直近の運用変更では相場分類の不一致だけで停止せず、真のショックによる新規制限は継続1回あたり最長15分です。EA は評価の間隔があり、画面の暫定判定と同時には切り替わりません。</p></details><details><summary>優勢度の計算 ｜ 0〜100</summary><p>P は Bid、S は暫定1時間 σ、C は直前の確定終値、F は確定 EMA21。c は入力を −1〜＋1 に制限します。D はトレンド・ブレイクなら＋1、それ以外は−1。次の6項の符号付き合計を使います。</p><p>① 25 × c((EMA9−EMA21)/S) × (1−0.5×荒れ確率)。② 15 × D × c((P−C)/(2S))。③ 10 × c((P95＋P05−2×P50)/(P95−P05))。③ は24時間 MC の値で幅がなければ0です。</p><p>④ 同じ配信元の新鮮な先行銘柄があるときだけ 10 × ρ × c((先行価格−その前時終値)/先行銘柄の S)。⑤ 15 × D × c((P−F)/(2S))。⑥ 25 × c((P−3本前終値)/(√3 × S))。</p><p>合計に min(1, COST EDGE / 2) を掛け、重要指標の60分前から15分後はさらに半分にします。絶対値を四捨五入して20未満は中立、20以上は符号で買い優勢・売り優勢を表示します。重みは判断補助用の仮定で、勝率や収益の検証値ではありません。</p></details><details><summary>AI 解説 ｜ 通常は OFF</summary><p>主なプランはブラウザ内で計算し、API を使いません。解説は kotaro の観測時に、重要指標の30分前・1分後、ショック開始、検討帯への進入、2σ を超える変動で生成する任意の補足です。観測の合間に終わった動きは拾えません。発生時刻と条件を読み、古い解説に従いません。</p><p>管理者が別途 API 利用を承認した場合のみ、kotaro の quant-platform/live/secrets/openai.env を UTF-8 で作成します。1行に1項目、引用符なしで QUANT_AI_ENABLED=1、OPENAI_API_KEY に本人管理の値、QUANT_AI_MODEL=gpt-6-luna、QUANT_AI_DAILY_CAP=20 を設定し、Quant-Live のワーカーを再起動します。同じ変数をまとめてプロセス環境に設定する方法もあります。環境側の有効フラグが優先されます。無効化はフラグを0に戻して再起動します。</p><p>API は別料金です。設定時には対象銘柄の市場情報が OpenAI に送られ、解説が公開されます。既定は日本時間の1日20回、同じ配信元・銘柄で30分間隔。失敗も回数に含み、解説の表示期限は30分です。秘密情報はページや共有ファイルに記載しません。</p></details><details><summary>日々の振り返り ｜ Jarvis と共有する項目</summary><p>開始時に JST・配信元・銘柄・鮮度をそろえます。判断前には強さの内訳、指標時刻、スプレッド、検討帯、無効条件、EA の状態を読み上げます。終了後はその時点の仮説と実際の結果を区別して記録します。後から再計算した水準を当時の判断として扱いません。</p><p>急変時はスプレッドの拡大や希望価格で決済できないリスクがあります。金融庁「外国為替証拠金取引について」 <a href="https://www.fsa.go.jp/ordinary/iwagai/" target="_blank" rel="noopener noreferrer">金融庁の解説 ↗</a></p></details></article>
+ </section>
+</dialog>
+
 <div id="terminal">
-<div id="livebar"><div class="lvTop"><span class="lvDot" id="lvDot"></span><b id="lvState">LIVE …</b><span>last tick <time id="lvTick">--:--:--</time> JST</span><span>last poll <time id="lvPoll">--:--:--</time></span><span id="lvSrc"></span></div><div id="lvGrid"></div></div>
+<div id="livebar"><div class="lvTop"><span class="lvDot" id="lvDot"></span><b id="lvState">LIVE …</b><span>last tick <time id="lvTick">--:--:--</time> JST</span><span>last poll <time id="lvPoll">--:--:--</time></span><span class="turq" id="tickAge" title="選択銘柄の直近ティックから次の描画フレームまで。時計差を含む"></span><span id="lvSrc"></span></div><div id="lvGrid"></div></div>
 <div id="ticker"></div>
 <main>
   <div class="top">
@@ -543,14 +719,14 @@ aside{border-left:1px solid var(--line);min-width:0;background:linear-gradient(1
         <div class="markets">
           <div id="ranges"></div>
           <div class="key"><span>P(ΔP &gt; cost | z)</span><span>Normal · μ = zσ</span><span id="prob"></span></div>
-          <canvas id="probPlot" aria-label="Gaussian exceedance probability"></canvas>
+          <div class="probStage"><canvas id="probPlot" aria-label="Gaussian exceedance probability"></canvas><i id="scenarioDot" hidden></i></div>
         </div>
       </div>
     </section>
     <section>
       <div class="bar"><h2>MONTE CARLO <small>資産推移</small></h2><span>30d · Score OOS block bootstrap</span><em class="spacer"></em><b id="pathCount"></b><span class="hyp">HYPOTHETICAL</span></div>
       <div class="key" id="mcKey"></div>
-      <canvas id="fanPlot" aria-label="Simulated cumulative return paths and terminal distribution"></canvas>
+      <div class="fanStage"><canvas id="fanPlot" aria-label="Simulated paths and terminal distribution"></canvas><div id="fanReference" hidden><b></b></div></div>
       <div class="row" id="mcStats"></div>
     </section>
     <section class="console">
@@ -718,7 +894,7 @@ function volatilityPlot(s){
   const j=a.indexOf(Math.min(...a));
   line(x(j),25,x(j),y(a[j]),"#e3b1fa77",1,[2,3]);dot(x(j),y(a[j]),4,mint,4);dot(x(j),y(a[j]),2,"#15222f");
   dot(x(a.length-1),y(a.at(-1)),2.5,sky,6);
-  text("● GARCH 1H",15,17,sky);text("● RV 24",108,17,pink);text(a.length+" bars",w-12,17,muted,"right");
+  text("● GARCH 1H",15,17,sky);text("● RV 24",108,17,pink);text(s.raw?"σ "+priceFmt(s.raw.sigma[0]):a.length+" bars",w-12,17,muted,"right");
 }
 function candlePlot(s){
   const {w,h,text,line,rect,curve}=plot("candlePlot"),bars=(s.bars||SERIES.candles[symbol]).slice(-65);
@@ -787,7 +963,7 @@ function distribution(s){
     for(let k=.25;k<=2;k+=.25)path(band(k),col+(k%1?"50":"df"),k%1?.7:1.3);
     for(const k of [1,2]){
       const v=k*sig[3]*sign;
-      text((sign>0?"+":"")+fmt(v,Math.abs(v)<.01?5:2),w-7,y(v)+3,col,"right");
+      text(s.raw?priceFmt(s.price+v):(sign>0?"+":"")+fmt(v,Math.abs(v)<.01?5:2),w-7,y(v)+3,col,"right");
     }
   }
   line(11,base,w-55,base,"#bc98cc",1);
@@ -797,8 +973,8 @@ function distribution(s){
     line(x(k),8,x(k),h-27,k?hair:"#86cbef",1,[3,4]);
     text(k?"+"+k:"now",x(k)+(k===0?-8:0),h-8,k?muted:sky,k?"center":"right");
   }
-  text("−14 bars",13,h-8);text("0",w-6,base+3,muted,"right");
-  text("Δ price",14,16);text("+2σ",x(17),edge(2,17)-6,mint);text("−2σ",x(17),edge(-2,17)+13,"#ff866a");
+  text("−14 bars",13,h-8);text(s.raw?priceFmt(s.price):"0",w-6,base+3,muted,"right");
+  text(s.raw?"BID":"Δ price",14,16);text("+2σ",x(17),edge(2,17)-6,mint);text("−2σ",x(17),edge(-2,17)+13,"#ff866a");
   $("surfacePlot").title="Observed 14-bar history, then GARCH bands. Linear variance interpolation between 1, 4 and 24 trading bars.";
 }
 function probability(s){
@@ -1308,7 +1484,9 @@ function drawMix(at=null){
     line(L,y,R,y,"#ebdfff42",1,[3,4]);text(q+"%",L-7,y+4,muted,"right");
   }
   const ranges=d.high.slice(-n).map((v,i)=>v-d.low[start+i]),max=Math.max(...ranges);
-  text("H1 HIGH − LOW",L,B+19);text("MAX "+priceFmt(max),R,B+19,muted,"right");
+  text("H1 HIGH − LOW",L,B+19);
+  if(window.qpBook&&Number.isFinite(qpBook.raw.coneZ))
+    text("Δ "+signed(qpBook.raw.coneZ,3)+"σ",(L+R)/2,B+19,mint,"center",10);text("MAX "+priceFmt(max),R,B+19,muted,"right");
   const width=(R-L)/(n-1);
   ranges.forEach((v,i)=>rect(x(i)-width*.38,h-24,width*.76,-44*v/(max||1),d.close[start+i]>=d.open[start+i]?mint:cherry));
   for(const i of seq(5,j=>Math.round(j*(n-1)/4))){
@@ -2008,6 +2186,718 @@ try{wait(0)}catch(e){}
 })();
 </script>
 <script>
+// DOM-free display calculations. Start with the last immutable server observation.
+(() => {
+"use strict";
+const abs=Math.abs, sqrt=Math.sqrt, clip=x=>Math.max(-1,Math.min(1,x));
+function barTail(rows, tail, bid, keep){
+  if(!tail)return rows;
+  const last=rows?.at(-1), [t,o,h,l]=tail;
+  if(last&&t<last[0])return rows;
+  const same=last?.[0]===t;
+  const row=[t,same?last[1]:o,Math.max(h,bid,same?last[2]:bid),Math.min(l,bid,same?last[3]:bid),bid];
+  return [...(rows||[]).slice(same?-keep:1-keep,same?-1:undefined),row];
+}
+function normal(z){
+  const x=abs(z), t=1/(1+.2316419*x);
+  const q=Math.exp(-x*x/2)/Math.sqrt(2*Math.PI)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));
+  return z<0?q:1-q;
+}
+function posterior(f,u){
+  const x=[u,.5*Math.log(Math.max(1e-16,(11*f.rms2+2*u*u)/13))];
+  const logp=f.mean.map((m,i)=>Math.log(Math.max(1e-300,f.prior[i]))-.5*m.reduce((a,v,j)=>{
+    const d=f.variance[i][j];return a+(x[j]-v)**2/d+Math.log(d);
+  },0));
+  const w=logp.map(y=>Math.exp(y-Math.max(...logp))), sum=w.reduce((a,b)=>a+b);
+  return w.map(v=>v/sum);
+}
+function sigma(f,u,p){
+  const [omega,a,b,v]=f.garch;
+  let step=omega+a*u*u+b*v, sum=0;
+  const out=[];
+  for(let i=1;i<=24;i++){
+    sum+=step;
+    if([1,4,24].includes(i))out.push(sqrt(sum)*p);
+    step=omega+(a+b)*step;
+  }
+  return out;
+}
+function project(r,live){
+  if(!r?.h1?.length)return r;
+  const q=live&&live.ts>=r.ts&&live.native===r.native&&live.broker===r.broker&&live.symbol===r.symbol&&
+    live.ask>=live.bid&&live.bid>0&&live.h1?.[0]?.[0]===Math.floor(live.ts/3600)*3600&&
+    live.m1?.[0]?.[0]===Math.floor(live.ts/60)*60?live:null;
+  const p=q?q.bid:r.price, ask=q?q.ask:r.ask, spread=+(ask-p).toFixed(12);
+  const bars=barTail(r.h1,q?.h1[0],p,192);
+  const out={...r,ts:q?.ts??r.ts,price:p,bid:p,ask,spread,h1:bars,
+    m1:barTail(r.m1,q?.m1[0],p,1440),h1_full:barTail(r.h1_full||r.h1,q?.h1[0],p,540)};
+  if(bars.length<2)return out;
+  const roll=bars.at(-1)[0]!==r.h1.at(-1)[0], prev=bars.at(-2)[4], u=Math.log(p/prev);
+  const ema=(a,n)=>a?.length>=2?[...a.slice(roll?-191:-192,roll?undefined:-1),
+    (2*p+(n-1)*a.at(roll?-1:-2))/(n+1)]:a;
+  out.ema9=ema(r.ema9,9);out.ema21=ema(r.ema21,21);
+  const logs=bars.slice(-48).map(b=>Math.log(b[4])), mu=logs.reduce((x,y)=>x+y)/logs.length;
+  const sd=sqrt(logs.reduce((a,v)=>a+(v-mu)**2,0)/(logs.length-1));
+  const high24=Math.max(...bars.slice(-24).map(b=>b[2]));
+  const heat=logs.slice(-25).map((v,i,a)=>v-a[i-1]).slice(1);
+  Object.assign(out,{high24,low24:Math.min(...bars.slice(-24).map(b=>b[3])),
+    change:bars.length>=25?p/bars.at(-25)[4]-1:null,heat,z:sd>0?(Math.log(p)-mu)/sd:null,
+    dd24:p/high24-1,dd:p/Math.max(...bars.map(b=>b[4]))-1});
+  if(!r.ready)return out;
+  const ratio=p/r.price;
+  out.fitSigma=r.sigma[0]*ratio;
+  // At rollover, show the new candle but wait for the refit before giving a plan.
+  out.roll=roll;
+  const f=roll?null:r.preview;
+  const sig=f?sigma(f,u,p):r.sigma.map(s=>s*ratio);
+  const probs=f?posterior(f,u):r.probs;
+  const expected=Math.sqrt(2/Math.PI)*sig[1];
+  const range=bars.slice(-25,-1);
+  const breakout=probs[2]>=.6&&(p>Math.max(...range.map(b=>b[2]))||p<Math.min(...range.map(b=>b[3])));
+  const regime=breakout?"breakout":probs[2]>=.90&&abs(p-prev)>=2*sig[0]?"off":
+    abs(out.ema9.at(-1)-out.ema21.at(-1))>=sig[0]?"trend":"range";
+  const scale=v=>Number.isFinite(v)?v*ratio:null;
+  return Object.assign(out,{sigma:sig,probs,regime,egarch:r.egarch?.map(scale),
+    state:["quiet","normal","turbulent"][probs.indexOf(Math.max(...probs))],
+    ranges:sig.map((s,i)=>[[1,4,24][i],p-s,p+s]),expected_move:expected,cost_ratio:spread>0?expected/spread:null,
+    p_cost:normal(-spread/sig[0]),coneZ:(p-prev)/sig[0],
+    liveRV:sqrt(heat.reduce((a,v)=>a+v*v,0)/heat.length),
+    mc:(r.mc||[]).map(([h,...v])=>[h,...v.map(scale)]),paths:(r.paths||[]).map(row=>row.map(scale)),
+    hist:(r.hist||[]).map(([v,n])=>[scale(v),n])});
+}
+function scenario(r,dir){
+  const p=r.price,F=r.ema21.at(-2), S=r.sigma[0],bars=r.h1.slice(-16,-1);
+  const atr=bars.slice(1).reduce((a,b,i)=>a+Math.max(b[2],bars[i][4])-Math.min(b[3],bars[i][4]),0)/14;
+  const structure=dir===1?Math.min(...bars.slice(-6).map(b=>b[3])):Math.max(...bars.slice(-6).map(b=>b[2]));
+  const R=Math.max(S,atr,(F-structure)*dir+.2*S);
+  const stop=F-dir*R;
+  const rr=[1,2].map((k,i)=>Math.max(k,((p-F)*dir+r.sigma[i])/R));
+  return {dir,F,R,atr,stop,rr,tp:rr.map(k=>F+dir*k*R),invalid:(p-stop)*dir<=0};
+}
+// 12/14 plan fix: a scenario is only live while price is on the valid side of its stop and has not
+// already run past its target. Otherwise rebuild it from the current price (current-price anchor),
+// and if no rebuilt version is valid either, mark it 無効.
+function zonePassed(r,s,zone){
+  const P=r.price, tp1=s.tp[0];
+  const ranPast = s.dir>0 ? P>=tp1 : P<=tp1;
+  const beyond = s.dir>0 ? P>zone[1] : P<zone[0];
+  // pullback setup: price already left the zone toward the target by >= 0.5 sigma counts as passed.
+  // price already on the stop side of the entry zone = the zone was passed without the setup.
+  const through = s.dir>0 ? P<zone[0] : P>zone[1];
+  return ranPast || through;
+}
+function rebuild(r,s){
+  const P=r.price, S=r.sigma[0], d=s.dir;
+  const R=Math.max(s.R, S);
+  const stop=P-d*R;
+  const bars=r.h1.slice(-16,-1);
+  const structure=d===1?Math.min(...bars.slice(-6).map(b=>b[3])):Math.max(...bars.slice(-6).map(b=>b[2]));
+  const rr=[1,2].map(k=>Math.max(k, (abs(P-structure)+r.sigma[k-1])/R*0+k));
+  return {...s, F:P, R, stop, rr, tp:rr.map(k=>P+d*k*R), rebuilt:true, invalid:false};
+}
+function settle(r,s,zone){
+  const stopHit=(r.price-s.stop)*s.dir<=0;
+  const passed=!stopHit && zonePassed(r,s,zone);
+  if(!stopHit && !passed) return {...s, status:"live"};
+  const why = stopHit ? "無効（すでに損切り超え）" : "無効（検討帯を通過済み）";
+  const n = rebuild(r,s);
+  const nStop=(r.price-n.stop)*n.dir<=0;
+  if(!nStop) return {...n, status:"rebuilt", why};
+  return {...s, status:"invalid", why};
+}
+
+function plan(r,peer,news,now,calendarOK=true){
+  if(!r?.ready||!r.source_ok||r.roll||now-r.ts>90||now-r.ts< -2||r.h1.length<25||
+    r.sigma?.length!==3||!r.sigma.every(v=>Number.isFinite(v)&&v>0))
+    return {score:0,bias:"判定保留",blocks:["価格・モデル待ち"]};
+  const [S]=r.sigma, P=r.price,C=r.h1.at(-2)[4], F=r.ema21.at(-2);
+  const D=["trend","breakout"].includes(r.regime)?1:-1;
+  const q=r.mc?.at(-1)||[], skew=[q[1],q[3],q[5]].every(Number.isFinite)&&q[5]>q[1]?(q[5]+q[1]-2*q[3])/(q[5]-q[1]):0;
+  const leader=peer&&!peer.roll&&peer.broker===r.broker&&peer.symbol===r.lag?.peer&&r.lag.lag<0&&peer.ready&&
+    peer.source_ok&&now-peer.ts>=-2&&now-peer.ts<=90&&peer.h1.length>=2&&peer.sigma[0]>0;
+  const impact=news.filter(e=>e.calendar&&e.impact==="high"&&e.symbols?.includes(r.symbol)&&e.ts>=now-900)
+    .sort((a,b)=>a.ts-b.ts)[0];
+  const until=impact?impact.ts-now:Infinity;
+  const lead=leader?r.lag.rho*clip((peer.price-peer.h1.at(-2)[4])/peer.sigma[0]):0;
+  const delta=(P-C)/S, gap=(P-F)/S, trend=(r.ema9.at(-1)-r.ema21.at(-1))/S;
+  const momentum=(P-r.h1.at(-4)[4])/(sqrt(3)*S);
+  const factors=[
+    ["HMM / EMA",25*clip(trend)*(1-.5*r.probs[2]),r.regime.toUpperCase()+" · T "+(r.probs[2]*100).toFixed(1)+"%"],
+    ["コーン内の位置",15*D*clip(delta/2),delta.toFixed(2)+" σ"],
+    ["MC の偏り",10*clip(skew),"24h · "+skew.toFixed(3)],
+    ["先行銘柄",10*lead,leader?peer.symbol+" · ρ "+r.lag.rho.toFixed(2):"先行なし / 未確認"],
+    ["適正値との差",15*D*clip(gap/2),gap.toFixed(2)+" σ"],
+    ["直近の勢い",25*clip(momentum),"3H · "+momentum.toFixed(2)+" σ"]];
+  const costFactor=Math.max(0,Math.min(1,(r.cost_ratio||0)/2)),eventFactor=until<=3600?.5:1;
+  const raw=factors.reduce((a,term)=>a+term[1],0)*costFactor*eventFactor;
+  const score=Math.min(100,Math.round(abs(raw))),dir=raw<0?-1:1;
+  const neutral=score<20, bias=neutral?"中立":dir>0?"買い優勢":"売り優勢";
+  const main=scenario(r,neutral?1:dir),alt=scenario(r,-main.dir);
+  const half=.25*(r.fitSigma||S);
+  const blocks=[];
+  if(!calendarOK)blocks.push("重要指標の配信未確認");
+  if(until<=1800)blocks.push("重要指標 −30〜＋15分");
+  if(!costFactor)blocks.push("コスト不明");
+  else if(r.cost_ratio<1)blocks.push("予想値幅がコスト未満");
+  if(r.regime==="off"||r.serverShock)blocks.push("ショック");
+  if(neutral)blocks.push("方向が不明瞭");
+  if(!neutral&&main.invalid)blocks.push("想定が失効");
+  const zone0=[F-half,F+half];
+  const mainS=settle(r,main,zone0), altS=settle(r,alt,zone0);
+  if(!neutral && main.invalid){const i=blocks.indexOf("想定が失効"); if(i>=0 && mainS.status==="rebuilt") blocks[i]="想定が失効 → 現在値で再計算";}
+  return {bias,score,neutral,dir,factors,blocks,main:mainS,alt:altS,zone:[F-half,F+half],inside:abs(P-F)<=half,
+    costFactor,eventFactor,impact,skew};
+}
+globalThis.qpMath={project,plan,scenario,normal};
+})();
+
+</script>
+<script>
+// The terminal calls update() in its paint frame. Gesture frames invalidate just
+// the affected viewport or the crosshair DOM; they never touch the model book.
+(() => {
+"use strict";
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const periods={M1:60,M5:300,H1:3600};
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+const date=t=>jst(t*1000,true).slice(5,16).replace("-","/");
+const price=v=>Number.isFinite(v)?priceFmt(v):"—";
+const marketCaption=()=>document.querySelector(".top section .caption");
+const fiveMinutes=rows=>{
+  const result=[];
+  for(const [ts,o,h,l,c] of rows){
+    const t=Math.floor(ts/300)*300, last=result.at(-1);
+    if(last?.[0]===t){
+      last[2]=Math.max(last[2],h);last[3]=Math.min(last[3],l);last[4]=c;
+    }else result.push([t,o,h,l,c]);
+  }
+  return result;
+};
+function seriesFor(r,tf){
+  if(tf==="M5")return fiveMinutes(r.m1);
+  if(tf==="M1")return r.m1;
+  // A quote can have advanced the tail before the next history packet.
+  if(!r.h1_full?.length)return r.h1;
+  const i=r.h1_full.findIndex(b=>b[0]>=r.h1[0][0]);
+  return r.h1_full.slice(0,i<0?undefined:i).concat(r.h1);
+}
+function movingAverage(rows,n,tail){
+  let a=rows[0][4];
+  const offset=rows.length-(tail?.length||0);
+  return rows.map((b,i)=>a=i>=offset?tail[i-offset]:a+(b[4]-a)*2/(n+1));
+}
+function overlays(rows,hour){
+  const kal=hour?.kalman||[],offset=rows.length-kal.length;
+  return [movingAverage(rows,9,hour?.ema9),movingAverage(rows,21,hour?.ema21),
+    kal.length?rows.map((_,i)=>kal[i-offset]):[]];
+}
+
+class Chart {
+  constructor(id,market){
+    this.canvas=$(id);this.market=market;this.candles=!market;this.tf="H1";
+    this.panel=this.canvas.closest("section");
+    this.bar=this.panel.querySelector(".bar");
+    this.stage=document.createElement("div");
+    this.stage.className="qp-stage";
+    this.canvas.before(this.stage);
+    this.stage.append(this.canvas);
+    this.stage.insertAdjacentHTML("beforeend",'<button type="button" class="qp-home" hidden>最新 ›</button>'+
+      '<div class="qp-probe" hidden><span class="qp-h"></span><span class="qp-v"></span>'+
+      '<span class="qp-level"></span><span class="qp-time"></span><output></output></div>');
+    this.home=this.stage.querySelector(".qp-home");
+    this.home.onclick=()=>this.reset(true);
+    this.probe=this.stage.querySelector(".qp-probe");
+    this.readout=this.probe.querySelector("output");
+    this.readout.id=id+"Readout";
+    this.canvas.setAttribute("aria-describedby",this.readout.id);
+    this.tools=document.createElement("div");
+    this.tools.className="qp-tools";this.tools.hidden=true;
+    this.tools.setAttribute("role","group");
+    this.tools.setAttribute("aria-label",(market?"MARKET":"PRICE ACTION")+" 時間足");
+    for(const tf of Object.keys(periods)){
+      const b=document.createElement("button");
+      b.type="button";b.textContent=tf;b.dataset.tf=tf;
+      b.onclick=()=>{
+        if(!this.book||this.tf===tf)return;
+        this.tf=tf;this.load(true);
+      };
+      this.tools.append(b);
+    }
+    if(market){
+      const b=document.createElement("button");
+      b.type="button";b.title="ローソク足 / 終値線";b.setAttribute("aria-label",b.title);
+      b.setAttribute("aria-pressed","false");
+      b.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor">'+
+        '<path d="M5 1V4 M5 11V15 M11 2V6 M11 12V14"/><rect x="3" y="4" width="4" height="7"/><rect x="9" y="6" width="4" height="6" fill="currentColor"/></svg>';
+      b.onclick=()=>{
+        this.candles=!this.candles;b.setAttribute("aria-pressed",String(this.candles));this.invalidate();
+      };
+      this.tools.append(b);
+    }else this.tfLabel=this.bar.querySelector(".turq");
+    this.bar.querySelector(".spacer").before(this.tools);
+    this.points=new Map();this.bind();
+    new ResizeObserver(()=>{if(this.book)this.invalidate()}).observe(this.canvas);
+  }
+  clear(){
+    this.book=null;this.stop();this.points.clear();this.cursor=null;
+    this.key=null;clearTimeout(this.hold);
+    this.tools.hidden=this.home.hidden=this.probe.hidden=true;
+    this.panel.classList.remove("qp-price-panel");
+    this.canvas.removeAttribute("tabindex");
+    if(this.tfLabel)this.tfLabel.hidden=false;
+  }
+  update(book,events,fresh){
+    const r=book.raw,identity=[r.broker,r.native,r.symbol].join("/");
+    const reset=!this.book||identity!==this.identity;
+    this.identity=identity;this.book=book;this.events=events;this.fresh=fresh;
+    if(this.tools.hidden){
+      this.panel.classList.add("qp-price-panel");
+      this.canvas.tabIndex=0;
+      this.canvas.setAttribute("aria-label",(this.market?"市場価格":"ローソク足")+"。左右で移動、＋と−で拡大縮小、Home で最新に戻る");
+      this.tools.hidden=false;
+      if(this.tfLabel)this.tfLabel.hidden=true;
+    }
+    this.load(reset);
+  }
+  load(reset){
+    const r=this.book.raw,old=this.rows;
+    if(this.tf!=="H1"&&!r.m1?.length){this.tf="H1";reset=true}
+    for(const b of this.tools.querySelectorAll("[data-tf]")){
+      b.disabled=b.dataset.tf!=="H1"&&!r.m1?.length;
+      b.setAttribute("aria-pressed",String(b.dataset.tf===this.tf));
+    }
+    if(this.market)marketCaption().textContent=this.fresh?"BID · "+this.tf+" FORMING":"LAST BID · "+this.tf;
+    const rows=this.rows=seriesFor(r,this.tf);
+    this.layers=this.market?null:overlays(rows,this.tf==="H1"?r:null);
+    if(reset)this.reset(false);
+    else if(!this.follow&&(rows[0][0]!==old[0][0]||rows.length!==old.length)){
+      // Preserve the left bar even when a rolling buffer drops its oldest bar.
+      const i=Math.floor(this.start),j=rows.findIndex(b=>b[0]===old[i]?.[0]);
+      const delta=j>=0?j-i:-this.start;
+      this.start+=delta;
+      if(this.target)this.target.start+=delta;
+      if(this.pinch)this.pinch.anchor+=delta;
+    }
+    this.view(this.follow?Infinity:this.start,this.count);
+    this.paint();
+  }
+  view(start,count){
+    const n=this.rows.length;
+    this.count=clamp(count,Math.min(20,n),Math.min(n,500));
+    this.start=clamp(start,0,n-this.count);
+    this.follow=n-this.count-this.start<.01;
+    if(this.follow)this.start=n-this.count;
+  }
+  stop(){this.target=null;this.velocity=0}
+  reset(keepScale){
+    this.stop();this.pinch=null;this.cursor=null;this.lastTap=null;
+    this.view(Infinity,keepScale?this.count:this.market?136:65);
+    this.invalidate();
+  }
+  invalidate(plot=true){
+    this.dirty=this.dirty||plot;
+    if(this.frame)return;
+    this.frame=requestAnimationFrame(now=>{
+      this.frame=0;
+      if(!this.book)return;
+      const dt=clamp(now-(this.lastFrame||now-16),5,34);
+      this.lastFrame=now;
+      if(this.target){
+        const to=this.target;
+        const a=reduced.matches||Math.abs(to.count-this.count)<.03?1:1-Math.exp(-dt/40);
+        this.view(this.start+(to.start-this.start)*a,this.count+(to.count-this.count)*a);
+        if(a===1)this.target=null;
+        this.dirty=true;
+      }else if(this.velocity){
+        const before=this.start;
+        this.view(before+this.velocity*dt,this.count);
+        this.velocity*=Math.exp(-dt/95);
+        if(before===this.start||Math.abs(this.velocity*this.step)<.02)this.velocity=0;
+        this.dirty=true;
+      }
+      if(this.dirty)this.paint();else this.crosshair();
+      if(this.target||this.velocity)this.invalidate();
+    });
+  }
+  zoom(factor,x){
+    const current=this.target||this,n=this.rows.length;
+    const count=clamp(current.count*factor,Math.min(20,n),Math.min(500,n));
+    const start=clamp(current.start+this.fraction(x)*(current.count-count),0,n-count);
+    this.target={start,count};this.velocity=0;this.invalidate();
+  }
+  fraction(x){return clamp((x-this.left)/(this.right-this.left),0,1)}
+  bind(){
+    const c=this.canvas;
+    const point=e=>{
+      const b=c.getBoundingClientRect();
+      return {x:e.clientX-b.left,y:e.clientY-b.top};
+    };
+    const show=p=>{this.cursor=p;this.invalidate(false)};
+    const two=()=>{
+      const [a,b]=this.points.values();
+      return {x:(a.x+b.x)/2,d:Math.max(14,Math.hypot(a.x-b.x,a.y-b.y))};
+    };
+    c.addEventListener("wheel",e=>{
+      if(!this.book||!e.deltaY)return;
+      e.preventDefault();
+      const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?120:1);
+      // Wheel coordinates can be rounded to a CSS pixel even while the
+      // pointer's subpixel position is stationary on a bar boundary.
+      let p=point(e);
+      if(this.cursor&&Math.hypot(p.x-this.cursor.x,p.y-this.cursor.y)<1.5)p=this.cursor;
+      this.cursor=p;this.zoom(Math.exp(clamp(delta*.0019,-.32,.32)),p.x);
+    },{passive:false});
+    const reset=()=>{if(this.book)this.reset(false)};
+    c.addEventListener("dblclick",reset);
+    c.addEventListener("keydown",e=>{
+      if(!this.book)return;
+      if(["ArrowLeft","ArrowRight"].includes(e.key)){
+        this.stop();this.view(this.start+(e.key==="ArrowLeft"?-1:1)*this.count*.15,this.count);
+        this.invalidate();
+      }else if(["+","=","-"].includes(e.key))this.zoom(e.key==="-"?1.2:1/1.2,(this.left+this.right)/2);
+      else if(e.key==="Home")reset();
+      else if(e.key==="Escape")show(null);
+      else return;
+      e.preventDefault();
+    });
+    // pan-y delegates vertical one-finger gestures to the page. Safari also
+    // sends legacy gesture events: confine prevention to a chart pinch.
+    for(const name of ["gesturestart","gesturechange","touchmove"]){
+      c.addEventListener(name,e=>{
+        if(this.book&&e.cancelable&&(name!=="touchmove"||e.touches.length>1))e.preventDefault();
+      },{passive:false});
+    }
+    c.addEventListener("contextmenu",e=>{if(this.book&&this.points.size)e.preventDefault()});
+    c.addEventListener("pointerdown",e=>{
+      if(!this.book||e.button!==0)return;
+      this.stop();clearTimeout(this.hold);
+      const p=point(e);
+      this.points.set(e.pointerId,p);
+      if(e.isTrusted&&c.hasPointerCapture&&!c.hasPointerCapture(e.pointerId))c.setPointerCapture(e.pointerId);
+      if(this.points.size===2){
+        const {x,d}=two();
+        this.pinch={d,count:this.count,anchor:this.start+this.fraction(x)*this.count};
+        this.drag=null;this.lastTap=null;show(null);
+      }else if(this.points.size===1){
+        this.drag={...p,t:e.timeStamp,last:e.timeStamp,v:0,axis:e.pointerType==="touch"?"":"x"};
+        if(e.pointerType==="touch")this.hold=setTimeout(()=>{if(this.drag&&!this.drag.axis)show(p)},375);
+        else show(p);
+      }
+    });
+    c.addEventListener("pointermove",e=>{
+      if(!this.book)return;
+      const p=point(e),last=this.points.get(e.pointerId);
+      if(!last){if(e.pointerType!=="touch")show(p);return}
+      this.points.set(e.pointerId,p);
+      if(this.pinch&&this.points.size===2){
+        const {x,d}=two(),pin=this.pinch,n=this.rows.length;
+        const count=clamp(pin.count*pin.d/d,Math.min(20,n),Math.min(n,500));
+        this.view(pin.anchor-this.fraction(x)*count,count);this.invalidate();
+        return;
+      }
+      const a=this.drag;
+      if(!a)return;
+      if(!a.axis){
+        const dx=Math.abs(p.x-a.x),dy=Math.abs(p.y-a.y);
+        if(Math.max(dx,dy)<6)return;
+        clearTimeout(this.hold);a.axis=dx>dy?"x":"y";show(null);
+      }
+      if(a.axis!=="x")return;
+      const delta=(last.x-p.x)/this.step;
+      a.v=.55*a.v+.45*delta/Math.max(8,e.timeStamp-a.last);
+      a.last=e.timeStamp;
+      this.view(this.start+delta,this.count);
+      this.cursor=e.pointerType==="touch"?null:p;
+      c.classList.add("dragging");this.invalidate();
+    });
+    const end=e=>{
+      if(!this.points.delete(e.pointerId))return;
+      clearTimeout(this.hold);
+      const a=this.drag;
+      this.drag=null;this.pinch=null;c.classList.remove("dragging");
+      if(e.type!=="pointerup"){show(null);this.lastTap=null;return}
+      if(!a||e.pointerType!=="touch")return;
+      if(!a.axis){
+        const p=point(e),last=this.lastTap,t=e.timeStamp;
+        if(last&&t-last.t<310&&Math.hypot(last.x-p.x,last.y-p.y)<25)reset();
+        else{this.lastTap=t-a.t<310?{...p,t}:null;show(p)}
+      }else if(a.axis==="x"&&e.timeStamp-a.last<60&&!reduced.matches){
+        this.velocity=clamp(a.v,-this.count*.0025,this.count*.0025);this.invalidate();
+      }
+    };
+    for(const name of ["pointerup","pointercancel","lostpointercapture"])c.addEventListener(name,end);
+    c.addEventListener("pointerleave",e=>{if(e.pointerType!=="touch"&&!this.points.size)show(null)});
+    document.addEventListener("pointerdown",e=>{if(this.cursor&&e.target!==c)show(null)},{passive:true});
+  }
+  crosshair(){
+    const p=this.cursor,d=this.canvas.dataset;
+    if(!p||!this.rows?.length||!this.step||p.x<0||p.x>this.canvas.clientWidth){
+      this.probe.hidden=true;d.crosshair="";delete d.crossTime;return;
+    }
+    const i=clamp(Math.floor(this.start+this.fraction(p.x)*this.count),this.first,this.last);
+    const [t,o,h,l,c]=this.rows[i],stamp=date(t)+" JST",x=this.x(i),y=clamp(p.y,9,this.base);
+    const level=this.low+(this.base-y)*(this.high-this.low)/(this.base-9);
+    this.probe.hidden=false;
+    const find=k=>this.probe.querySelector(".qp-"+k);
+    find("h").style.top=y+"px";find("v").style.left=x+"px";
+    find("level").style.top=y-9+"px";find("level").textContent=price(level);
+    find("time").style.left=clamp(x-48,0,this.right-96)+"px";find("time").textContent=stamp;
+    this.readout.textContent=stamp+"  O"+price(o)+" H"+price(h)+" L"+price(l)+" C"+price(c);
+    d.crosshair=this.readout.textContent;d.crossTime=t;
+  }
+  paint(){
+    this.dirty=false;
+    const el=this.canvas;
+    if(!el.clientWidth||!el.clientHeight||document.hidden)return;
+    const {c,w,h,rect,line,text,path,dot,curve,gradient}=plot(el.id);
+    const rows=this.rows,n=rows.length;
+    const left=this.left=10,right=this.right=w-76,base=this.base=h-(this.market?36:55);
+    const step=this.step=(right-left)/this.count;
+    const x=this.x=i=>left+step*(i+.5-this.start);
+    const first=this.first=Math.max(0,Math.floor(this.start));
+    const last=this.last=Math.min(n-1,Math.ceil(this.start+this.count)-1);
+    const shown=rows.slice(first,last+1),close=shown.map(b=>b[4]);
+    const values=this.candles?shown.flatMap(b=>[b[2],b[3]]):close;
+    let [lo,hi]=minmax(values);
+    const pad=Math.max((hi-lo)*.035,hi*1e-7);
+    lo-=pad;hi+=pad;
+    this.low=lo;this.high=hi;
+    const y=span(lo,hi,base,9),levels=this.market?4:6;
+    for(let j=0;j<levels;j++){
+      const v=lo+(hi-lo)*j/(levels-1);
+      line(left,y(v),right,y(v),hair,.8);
+      text(price(v),w-9,y(v)+3,muted,"right");
+    }
+    const ticks=Math.max(2,Math.floor((right-left)/78));
+    for(let j=0;j<ticks;j++){
+      const i=Math.round(first+(last-first)*j/(ticks-1)),s=date(rows[i][0]);
+      line(x(i),7,x(i),h-18,"#4f345275",1,[2,4]);
+      text(this.tf==="H1"?s.slice(0,8)+"h":s.slice(6),x(i),h-5,muted,j===0?"left":j===ticks-1?"right":"center",10);
+    }
+    c.save();c.beginPath();c.rect(left,4,right-left,h-20);c.clip();
+    if(!this.market){
+      const bins=new Uint16Array(32),size=(base-9)/bins.length;
+      for(const v of close)bins[clamp(Math.floor((v-lo)/(hi-lo)*32),0,31)]++;
+      bins.forEach((num,j)=>rect(left,base-size*(j+1),right-left,size,"rgba(32,186,230,"+Math.min(.35,num*.026)+")"));
+    }
+    const body=Math.max(.65,step*.73),maxRange=Math.max(...shown.map(b=>b[2]-b[3]))||1;
+    if(this.candles){
+      shown.forEach(([,o,u,l,v],j)=>{
+        const cx=x(first+j),col=v>=o?mint:cherry;
+        line(cx,y(u),cx,y(l),col,Math.min(1.25,body));
+        rect(cx-body/2,Math.min(y(o),y(v)),body,Math.max(1.25,Math.abs(y(o)-y(v))),col);
+        if(!this.market)rect(cx-body/2,h-22,body,-23*(u-l)/maxRange,col+"85");
+      });
+    }else{
+      const pts=close.map((v,j)=>[x(first+j),y(v)]);
+      path([[x(first),base],...pts,[x(last),base]],gradient(8,base,"#46cafa70","#5267ea34","#823cd712"),0,0,true);
+      path(pts,sky,1.95,6);
+      dot(x(last),y(close.at(-1)),3,"#bdefff",8);
+    }
+    let ddMin=0;
+    if(this.market){
+      let peak=-Infinity;
+      const dd=close.map(v=>{peak=Math.max(peak,v);return v/peak-1});
+      ddMin=Math.min(...dd);
+      dd.forEach((v,j)=>rect(x(first+j)-step/2,base+1,step,14*v/(ddMin||1),"#fa526957"));
+    }else{
+      c.save();c.beginPath();c.rect(left,5,right-left,base-4);c.clip();
+      this.layers.forEach((a,k)=>curve(a.slice(first,last+1),i=>x(first+i),y,[amber,"#48d9ed",purple][k],1.25,3));
+      c.restore();
+      const [a,b,k]=this.layers;
+      const key='<span class="gold">EMA9 '+price(a[last])+'</span><span class="turq">EMA21 '+price(b[last])+'</span>'+
+        (k.length?'<span class="pink">Kalman '+price(k[last])+'</span>':'')+'<span>JST</span>';
+      if(this.key!==key||!$("candleKey").innerHTML){$("candleKey").innerHTML=key;this.key=key}
+    }
+    const marks=new Map(),r=this.book.raw;
+    for(const e of this.events){
+      if(e.ts>r.ts||!e.symbols?.includes(r.symbol))continue;
+      const j=shown.findIndex(b=>b[0]<=e.ts&&e.ts<b[0]+periods[this.tf]);
+      if(j>=0&&marks.get(j)?.impact!=="high")marks.set(j,e);
+    }
+    for(const [j,e] of marks){
+      const col=e.impact==="high"?cherry:e.impact==="medium"?amber:purple,cx=x(first+j),cy=base-5;
+      line(cx,7,cx,cy,col+"70",1,[2,4]);
+      path([[cx,cy-5],[cx+4,cy],[cx,cy+4],[cx-4,cy]],col,0,0,true);
+    }
+    c.restore();
+    if(this.follow){
+      const py=y(close.at(-1)),col=!this.fresh?"#54365e":this.market&&!this.candles?"#31659c":
+        close.at(-1)>=rows[last][1]?"#188664":"#c53358";
+      line(left,py,right+5,py,col,1,[3,4]);rect(right+4,py-9,69,18,col);
+      text(price(close.at(-1)),w-7,py+4,"white","right",12);
+      if(this.market)text("DD "+pct(ddMin,2),w-9,h-5,cherry,"right");
+      else text("H−L",w-9,h-26,muted,"right");
+    }
+    this.home.hidden=this.follow;
+    el.title=Array.from(marks.values()).map(e=>date(e.ts)+" JST · "+e.title).join("\n");
+    Object.assign(el.dataset,{tf:this.tf,bars:this.count,start:this.start,end:this.start+this.count,
+      follow:this.follow,left,right,markers:marks.size,barTime:rows.at(-1)[0],bid:rows.at(-1)[4]});
+    this.crosshair();
+  }
+}
+
+const views=[new Chart("pricePlot",true),new Chart("candlePlot",false)];
+window.qpCharts={
+  update(book,events,fresh){for(const view of views)view.update(book,events,fresh)},
+  clear(){for(const view of views)view.clear()}
+};
+})();
+
+</script>
+<script>
+// Rendering contains no requests or execution controls. One source of bid levels per broker.
+(() => {
+"use strict";
+const by=id=>document.getElementById(id);
+const e=v=>esc(String(v));
+const fmtP=p=>Number.isFinite(p)?priceFmt(p):"—";
+const time=t=>jst(t*1000);
+const change=(id,str)=>{const el=by(id);if(el._value!==str){el.innerHTML=str;el._value=str}};
+const tag=(v,klass="")=>'<span class="chip '+klass+'">'+e(v)+'</span>';
+const toneOf=p=>p.neutral||!p.main?"gold":p.dir>0?"up":"down";
+const statusOf=x=>!x.raw?"STALE":x.live?"LIVE":"STALE";
+const symbolTitle=x=>e(x.broker)+" · "+e(x.id);
+const tabs=["terminalTab","deepTab"];
+let selected,renderAgain;
+for(const id of tabs)by(id).addEventListener("click",()=>{
+  by("plans").hidden=true;by("planTab").classList.remove("active");
+},true);
+by("planTab").onclick=()=>{
+  for(const id of tabs)by(id).classList.remove("active");
+  by("terminal").hidden=by("deep").hidden=true;
+  by("planTab").classList.add("active");by("plans").hidden=false;
+  syncMotion();window.scrollTo(0,0);
+  selected=symbol;window.qpPlanRefresh();
+};
+by("guideTab").onclick=()=>{by("guide").showModal();by("guide").scrollTop=0};
+by("closeGuide").onclick=()=>by("guide").close();
+by("guide").onclick=evt=>{if(evt.target===by("guide"))by("guide").close()};
+by("planOverview").onclick=()=>by("planList").scrollIntoView({block:"start"});
+by("goChart").onclick=()=>{by("terminalTab").click();by("pricePlot").scrollIntoView({block:"center"})};
+function choose(k){
+  selected=k;
+  selectSymbol(k);
+  renderAgain?.();
+  if(innerWidth<980)by("plans").scrollIntoView({block:"start"});
+}
+by("planSelect").onchange=ev=>choose(ev.target.value);
+by("planRows").onclick=ev=>{const k=ev.target.closest("[data-key]")?.dataset.key;if(k)choose(k)};
+function levelRow(label,a,b,cls=""){
+  return '<div><span>'+label+'</span><b class="'+cls+'">'+a+'</b><b class="'+cls+'">'+b+'</b></div>';
+}
+function levels(p){
+  const a=p.main,b=p.alt;
+  const side=s=>(s.dir===1?'<b class="up">買い</b>':'<b class="down">売り</b>')+
+    (s.status==="rebuilt"?'<small class="gold"> 再計算（現在値基準）</small>':s.status==="invalid"?'<small class="down"> '+e(s.why)+'</small>':'');
+  const v=(s,txt)=>s.status==="invalid"?"—":txt;
+  const tp=(s,i)=>fmtP(s.tp[i])+' <small>'+s.rr[i].toFixed(2)+'R</small>';
+  return '<div class="levels">'+levelRow("条件付き",side(a)+(p.neutral?"":" · A"),side(b)+(p.neutral?"":" · B"))+
+    levelRow("中心値",v(a,fmtP(a.F)),v(b,fmtP(b.F)))+
+    levelRow("無効 / SL",v(a,fmtP(a.stop)),v(b,fmtP(b.stop)),"gold")+
+    levelRow("1R 幅",v(a,fmtP(a.R)),v(b,fmtP(b.R)))+
+    levelRow("TP1",v(a,tp(a,0)),v(b,tp(b,0)),"turq")+
+    levelRow("TP2",v(a,tp(a,1)),v(b,tp(b,1)),"turq")+
+    levelRow("失効条件",v(a,fmtP(a.stop)+(a.dir>0?" 割れ":" 超え")),
+      v(b,fmtP(b.stop)+(b.dir>0?" 割れ":" 超え")))+'</div>'+
+    [a,b].filter(s=>s.status==="rebuilt").map(s=>'<p class="gold">'+(s.dir>0?"買い":"売り")+'案: 元の案が'+e(s.why.replace("無効",""))+'ため、現在値を基準に再計算した案です。押し目・戻りを待つ場合は元の検討帯を参考にしてください。</p>').join("");
+}
+function position(r,p){
+  const z=p.zone,vals=[...z,r.price,...r.ranges[1].slice(1)];
+  const min=Math.min(...vals), max=Math.max(...vals);
+  const x=v=>5+90*(v-min)/(max-min||1);
+  return '<div class="levelScale" role="img" aria-label="4時間の予測帯と現在のBid、検討帯">'+
+    '<span style="left:'+x(vals[3])+'%;width:'+(x(vals[4])-x(vals[3]))+'%"></span>'+
+    '<b style="left:'+x(z[0])+'%;width:'+(x(z[1])-x(z[0]))+'%"></b>'+
+    '<i style="left:'+x(r.price)+'%"></i></div>'+
+    '<div class="scaleKey"><span>'+fmtP(min)+'</span><span><b class="turq">● Bid</b>　<b class="gold">検討帯</b>　±1σ / 4h</span><span>'+fmtP(max)+'</span></div>';
+}
+function factors(p){
+  return p.factors.map(([label,v,detail])=>'<div class="factor"><span>'+label+'</span><small>'+e(detail)+'</small>'+
+    '<div><b style="left:'+(50+Math.min(v,0)*2)+'%;width:'+Math.abs(v*2)+'%;background:var(--'+(v<0?'red':'green')+')"></b></div>'+
+    '<b class="'+(v<0?"down":v>0?"up":"dim")+'">'+(v>0?"+":"")+v.toFixed(1)+'</b></div>').join("")+
+    '<div class="factorSum">合計 × コスト '+p.costFactor.toFixed(2)+' × 指標 '+p.eventFactor.toFixed(2)+
+    '　<b class="'+toneOf(p)+'">'+p.bias+' '+p.score+'</b></div>';
+}
+function eventText(ev,now,calendarOK){
+  if(!calendarOK)return "重要指標カレンダーを取得できません。別途確認してください。";
+  if(!ev)return "配信範囲に該当する重要指標なし";
+  const d=Math.ceil(ev.ts-now), s=Math.abs(d);
+  return e(jst(ev.ts*1000,true).slice(5,16))+' JST · '+e(ev.title)+' <b class="gold">'+
+    (d>0?"あと ":"発表後 ")+Math.floor(s/3600)+'h '+Math.floor(s/60)%60+'m '+s%60+'s</b>';
+}
+function refresh(env){
+  if(by("plans").hidden)return;
+  renderAgain=()=>refresh(env);
+  const {spec,byKey,fresh,active,state,events,eaList,statusEA}=env;
+  const now=Date.now()/1000;
+  const cal=state?.sources?.["Forex Factory"],calendarOK=!!(cal&&!cal.expired&&cal.count>0);
+  const list=spec.map(i=>{
+    const raw=byKey.get(i.page)?.raw,broker=i.cls==="fx"?"OANDA":"XS";
+    const live=!!(active&&fresh(raw)&&raw.broker===broker&&raw.symbol===i.id&&now-raw.ts<=90);
+    const peer=raw?.lag&&window.qpRows?.find(s=>s.raw.symbol===raw.lag.peer&&s.raw.broker===broker&&fresh(s.raw))?.raw;
+    const p=qpMath.plan(live?raw:null,peer,events,now,calendarOK);
+    return {id:i.id,key:i.page,raw,live,broker,p};
+  }).sort((a,b)=>b.p.score-a.p.score||a.id.localeCompare(b.id));
+  const chosen=list.find(x=>x.key===selected)||list[0];
+  if(!by("planSelect").options.length)by("planSelect").innerHTML=spec.map(i=>'<option value="'+i.page+'">'+i.id+' · '+(i.cls==="fx"?"OANDA":"XS")+'</option>').join("");
+  by("planSelect").value=chosen.key;
+  by("planSource").textContent=active&&list.some(x=>x.live)?"LIVE (MT5) · "+list.filter(x=>x.live).length+"/"+list.length:"FALLBACK · STALE";
+  by("planSource").className=active&&list.some(x=>x.live)?"turq":"gold";
+  // Keep the same button nodes during pushes, so touch, focus and scroll survive.
+  const container=by("planRows");
+  list.forEach((x,j)=>{
+    const p=x.p;
+    let b=container.querySelector('[data-key="'+x.key+'"]');
+    if(!b){b=document.createElement("button");b.dataset.key=x.key}
+    if(container.children[j]!==b)container.insertBefore(b,container.children[j]||null);
+    b.classList.toggle("active",chosen===x);b.setAttribute("aria-pressed",String(chosen===x));
+    b.dataset.strength=p.score;
+    const value='<b>'+e(x.id)+'<small>'+x.broker+'</small></b><span class="'+toneOf(p)+'">'+p.bias+'</span>'+
+      '<b class="'+toneOf(p)+'">'+(p.main?p.score:"—")+'</b><span class="right">'+(x.live?fmtP(x.raw.price):"—")+'</span>'+
+      '<span class="'+(!x.live||p.blocks.length?"gold":"dim")+'">'+(!x.live?"STALE":p.blocks.length?"見送り":p.inside?"帯内":"待機")+'</span>';
+    if(value!==b._value){b.innerHTML=value;b._value=value}
+  });
+  const {raw:r,p}=chosen;
+  by("goChart").disabled=!byKey.has(chosen.key);
+  by("planName").textContent=chosen.broker+" · "+chosen.id;
+  by("planStamp").textContent=statusOf(chosen)+(r?" · "+time(r.ts)+" JST":"");
+  const ea=eaList.find(a=>a.broker===chosen.broker&&a.symbol===chosen.id);
+  const info=ea?ea.mode.toUpperCase()+" · "+statusEA(ea)+(ea.ts?" · "+time(ea.ts)+" JST":""):"該当する状態なし";
+  change("planEA",e(info)+" <small>表示専用</small>");
+  const ai=state?.ai, note=ai?.notes?.[chosen.broker+":"+chosen.id];
+  const valid=note&&chosen.live&&now-note.ts>=0&&now-note.ts<1800;
+  change("planAI",!ai?.enabled?"OFF · API 連携は無効です":valid?
+    '<span class="turq">'+time(note.ts)+' JST · '+e(note.trigger)+'</span>　'+e(note.text):"有効なコメントなし");
+  if(!p.main){
+    change("planAction",tag("見送り","gold")+'　'+(chosen.live?"モデル更新待ち":"STALE · MT5 の価格待ち"));
+    change("planLevels","新しい分析が届くまで、検討帯と目標は表示しません。");
+    change("planFactors","公開フィードの価格は MT5 の判定に使いません。");
+    change("planEvent","配信状況を確認してください。");return;
+  }
+  const isBuy=p.main.dir>0;
+  const headline=p.blocks.length?"見送り":p.inside?"帯内 · 反応を確認":"検討帯まで待機";
+  change("planAction",'<div class="biasLine"><strong class="'+toneOf(p)+'">'+p.bias+'</strong><b>'+p.score+
+    '<small> / 100</small></b>'+tag(headline,p.blocks.length?"gold":"turq")+'</div>'+
+    (p.blocks.length?'<div class="gold">'+p.blocks.join(" ・ ")+'</div>':'')+
+    '<div class="zoneLine">検討帯 <b class="gold">'+p.zone.map(fmtP).join(" – ")+'</b>　Bid <b class="turq">'+fmtP(r.price)+'</b></div>'+
+    position(r,p)+'<p>'+(p.neutral?"方向が定まるまで待ちます。下の両案は比較用です。":
+      "帯に触れた後、M5 終値が帯の"+(isBuy?"上限を上抜け":"下限を下抜け")+"、優勢が続くか確認します。")+'</p>');
+  change("planLevels",levels(p)+'<p>'+(p.neutral?"買い・売りとも優勢への変化を確認。":
+    "プラン B は "+(isBuy?"売り":"買い")+"優勢に転じ、帯を再確認した場合のみ。")+
+    ' 無効水準に達したら再評価。R は帯の中心からの距離で、費用控除前です。</p>'+
+    '<div class="moveNotes">4h 予想絶対値幅 <b>'+fmtP(r.expected_move)+'</b>　対スプレッド <b>'+
+    (r.cost_ratio?r.cost_ratio.toFixed(2)+"×":"—")+'</b>　ATR14 <b>'+fmtP(p.main.atr)+'</b></div>');
+  change("planFactors",factors(p)+'<p>MC 24h　P05 / 50 / 95　'+[1,3,5].map(i=>fmtP(r.mc?.at(-1)?.[i])).join(" / ")+'</p>');
+  const headlineItem=events.find(n=>!n.calendar&&n.ts<=now&&now-n.ts<=3600&&n.symbols?.includes(r.symbol));
+  change("planEvent",eventText(p.impact,now,calendarOK)+(headlineItem?'<p>直近 1h · '+e(headlineItem.title)+'</p>':""));
+}
+window.qpPlans=refresh;
+setInterval(()=>{if(!document.hidden&&!by("plans").hidden)renderAgain?.()},1000);
+})();
+
+</script>
+<script>
 // The original research payload and Deep Dive always stay sealed. MT5 data is
 // translated into chart inputs in a separate book, never spliced with history.
 (() => {
@@ -2025,7 +2915,9 @@ const spec = feed.INST;
 const snapSelect=selectSymbol, snapCharts=allCharts, snapAge=deskAge, snapLog=showLog;
 const stamp = (t,stale)=> (stale?"STALE ":"")+format(t).slice(0,11)+" JST";
 const byKey=new Map();
-let dirty=new Set(), sw=true, allNews=true, total=0, lastSeq, lastPaint=0, staleTimer, active=false, queue=0;
+let dirty=new Set(), sw=true, allNews=true, total=0, lastSeq, staleTimer, active=false, queue=0;
+let quoteDirty=false, modelDirty=false, pending=new Map();
+window.qpLatencySamples=[];
 let state=null, logSignature, newsSignature, oldKeys, oldFocus, oldMatrix;
 const fresh=rec=>active&&rec&&rec.source_ok!==false&&state.ts-rec.ts>=-2&&state.ts-rec.ts<=90;
 const keyFor=r=>r.broker+":"+r.symbol;
@@ -2052,7 +2944,7 @@ const mixHead=$("mixAsOf").nextElementSibling;
 const matrixHead=$("matrixAsOf").nextElementSibling;
 const mf=q(".feed.side .row span");
 const setLabel=(id,msg,title)=>{put(id,msg);$(id).title=title||msg};
-const tableStamp=(r)=>fresh(r)?r.broker+" "+short(r.ts).slice(0,5):r?"STALE "+r.broker+" "+format(r.ts).slice(0,11):"SNAP "+format(snapshot).slice(0,11);
+const tableStamp=(r)=>fresh(r)?r.broker+" 更新 "+short(r.ts):r?"STALE "+r.broker+" "+short(r.ts):"SNAP "+format(snapshot).slice(0,11);
 const allStamp=()=>total?((active?"":"STALE ")+short(state.ts)):"SNAP "+short(snapshot);
 const tickStamp=r=>r?r.ts:snapshot;
 const available=k=>byKey.has(k)||symbols.includes(k);
@@ -2077,7 +2969,8 @@ function badges(s){
   $("tabs").lastElementChild.textContent=allStamp()+" JST";
   q(".report>.row:first-child span").textContent=r?tableStamp(r):"SNAP "+short(snapshot);
   put("entityTicker",(active&&total?"MT5 · ":"FALLBACK · ")+"Flash on tick · links & cohorts "+format(snapshot).slice(0,11)+" JST");
-  q(".caption").textContent=r?(fresh(r)?"BID · H1 FORMING":"LAST BID · H1"):"LAST CLOSE · H1 SNAPSHOT";
+  const tf=$("pricePlot").dataset.tf||"H1";
+  q(".caption").textContent=r?(fresh(r)?"BID · "+tf+" FORMING":"LAST BID · "+tf):"LAST CLOSE · H1 SNAPSHOT";
   fanTitle.textContent=r?"24h · "+r.symbol+" · GARCH":"30d · Score OOS block bootstrap";
   if(!s){
     $("fresh").textContent="STALE";$("fresh").className="chip gold";
@@ -2089,6 +2982,10 @@ function adapt(r,k){
   const bars=r.h1.map(([t,o,h,l,c])=>[iso(t),o,h,l,c]);
   const chart={time:bars.map(b=>b[0]),open:bars.map(b=>b[1]),high:bars.map(b=>b[2]),low:bars.map(b=>b[3]),close:bars.map(b=>b[4]),
      level:r.kalman||[],garch1:r.vol||[],realized:r.rv||[]};
+  if(fitted&&num(r.liveRV)){
+    chart.garch1=[...chart.garch1,r.sigma[0]/r.price];
+    chart.realized=[...chart.realized,r.liveRV];
+  }
   if(fitted){
     // Model history excludes the forming bar. Its live classification can be provisional.
     for(let j=0;j<3;j++)chart["p"+j]=[...r.mix.slice(1-bars.length).map(v=>v[j]),r.probs[j]];
@@ -2102,19 +2999,19 @@ function adapt(r,k){
 }
 function schedule(){
   if(queue||document.hidden)return;
-  const gap=innerWidth<760?660:200;
-  queue=setTimeout(()=>requestAnimationFrame(()=>{queue=0;lastPaint=performance.now();paint()}),
-    sw?0:Math.max(0,lastPaint+gap-performance.now()));
+  queue=requestAnimationFrame(()=>{queue=0;paint()});
 }
-window.liveApply=(next,changes)=>{
+window.liveApply=(next,changes,measure=[],quoteOnly=false)=>{
   if(!next?.series||!num(next.ts)||next.ts<=0||next.ts>=4102444800)return window.liveOffline();
   if(!Object.keys(next.series).length&&total)return window.liveOffline();
   const changed=new Set(changes||Object.keys(next.series)), wasActive=active;
   const prev=state;state=next;active=true;window.qpLiveStamp=next.ts;
+  if(quoteOnly)quoteDirty=true;else modelDirty=true;
+  for(const point of measure)pending.set(point.key,point);
   let orderChanged=false;
   for(const inst of spec){
     const k=inst.page, old=byKey.get(k)?.raw;
-    const brokers=inst.cls==="fx"?["OANDA","XS"]:["XS","OANDA"];
+    const brokers=inst.cls==="fx"?["OANDA"]:["XS"];
     // Pick a fixed broker whenever its series is supplied, even while closed.
     const matches=brokers.map(b=>next.series[b+":"+inst.id]).filter(r=>r&&brokers.includes(r.broker)&&r.symbol===inst.id&&
       /^[\w.+#-]{1,25}$/.test(r.native)&&num(r.ts)&&num(r.price)&&r.price>0&&r.h1?.length&&next.series[keyFor(r)]===r);
@@ -2130,12 +3027,15 @@ window.liveApply=(next,changes)=>{
   window.qpRows=total?[...byKey.values()]:null;
   if(!available(symbol)||(!byKey.has(symbol)&&total))symbol=byKey.keys().next().value||symbols[0];
   if(!wasActive||orderChanged)sw=true;
-  clearTimeout(staleTimer);
-  staleTimer=setTimeout(()=>window.liveOffline(),65000);
+  if(!quoteOnly){
+    clearTimeout(staleTimer);
+    staleTimer=setTimeout(()=>window.liveOffline(),48000);
+  }
   schedule();
 };
 window.liveOffline=()=>{
   clearTimeout(staleTimer);
+  pending.clear();put("tickAge","MT5 · STALE");
   if(!active&&lastSource)return;
   active=false;sw=true;schedule();
 };
@@ -2177,62 +3077,73 @@ function overview(){
   const counts=regimeNames.map(name=>rows.filter(s=>s.regime.label===name.toLowerCase()).length);
   html("simStats","<span>Symbols <b>"+total+"</b></span><span>Fits <b>"+rows.filter(s=>s.fitted).length+"</b></span><span>STALE <b>"+(total-n)+"</b></span><span>Q/N/T <b>"+counts.join("/")+"</b></span>");
 }
+// Preserve button identity and scroll position when a user is about to tap a moving row.
 function tables(){
   const rows=window.qpRows;
   if(!rows)return;
-  const fixed=(v)=>num(v)?fmt(v,v<.01?5:v<1?3:2):"—";
-  const led=s=>'<b>'+s.raw.symbol+' <small>'+s.raw.broker+'</small>'+(fresh(s.raw)?"":' <i class="gold" title="STALE"></i>')+'</b>';
-  const btn=s=>'<button data-key="'+s.key+'" class="'+(s.key===symbol?"active":"")+'" title="'+src(s.raw)+' · '+stamp(s.raw.ts,!fresh(s.raw))+'">';
-  html("heat",rows.map(s=>{
-    const v=s.raw.egarch?.[0]/s.price;
-    return btn(s)+led(s)+'<span class="'+tone(s.change)+'" style="background:rgba('+(s.change>=0?"21,160,120,":"232,50,93,")+Math.min(.45,.07+Math.abs(s.change)*14)+')">'+pct(s.change,2,true)+'</span><span style="background:rgba(115,80,225,'+Math.min(.5,(v||0)*39)+')">'+pct(v,2)+'</span></button>';
-  }).join(""));
-  $("ranges").classList.add("gridLive");
-  html("ranges",'<div><span>SYMBOL</span><span>±1H</span><span>±4H</span><span>±24H</span><span>COST</span></div>'+
-    [...rows].sort((a,b)=>Number(b.key===symbol)-Number(a.key===symbol)).map(s=>btn(s)+led(s)+[0,1,2].map(i=>'<span class="azure">'+fixed(s.raw.sigma?.[i])+'</span>').join("")+'<span>'+fixed(s.cost)+'</span></button>').join(""));
-  $("ranges").title="±1σ and spread in price units";
+  const fixed=v=>num(v)?fmt(v,v<.01?5:v<1?3:2):"—";
+  const heat=$("heat"),ranges=$("ranges");
+  const order=rows.map(s=>s.key).join("|");
+  if(heat.dataset.order!==order||!heat.querySelector("[data-v3]")){
+    heat.replaceChildren();
+    ranges.innerHTML='<div><span>±1σ</span><span>1H</span><span>4H</span><span>24H</span><span>COST</span></div>';
+    ranges.classList.add("gridLive");ranges.title="上段は上限、下段は下限 · ±1σ / COST はスプレッド";
+    heat.dataset.order=order;
+    for(const s of rows)for(const container of [heat,ranges]){
+      const b=document.createElement("button");b.dataset.key=s.key;b.dataset.v3="";
+      b.innerHTML="<b>"+s.raw.symbol+" <small>"+s.raw.broker+'</small> <i class="gold" title="STALE" hidden></i></b>'+
+        (container===heat?"<span></span><span></span>":'<span class="azure"></span>'.repeat(3)+"<span></span>");
+      container.appendChild(b);
+    }
+  }
+  const cell=(el,value)=>{if(el.textContent!==value)el.textContent=value};
+  for(const [j,s] of rows.entries()){
+    const r=s.raw, h=heat.children[j], b=ranges.querySelector('[data-key="'+s.key+'"]');
+    if(s.key===symbol&&ranges.children[1]!==b)ranges.children[0].after(b);
+    for(const button of [h,b]){
+      button.classList.toggle("active",s.key===symbol);
+      button.title=src(r)+" · "+stamp(r.ts,!fresh(r));
+      button.querySelector("i").hidden=!!fresh(r);
+    }
+    if(h._raw===r)continue;
+    const prev=h._raw;h._raw=r;
+    const v=r.sigma?.[0]/s.price, ch=h.children[1],vol=h.children[2];
+    ch.className=tone(s.change);
+    ch.style.backgroundColor="rgba("+(s.change>=0?"21,160,120,":"232,50,93,")+Math.min(.45,.07+Math.abs(s.change)*14)+")";
+    vol.style.backgroundColor="rgba(115,80,225,"+Math.min(.5,(v||0)*39)+")";
+    cell(ch,pct(s.change,3,true));cell(vol,pct(v,3));
+    for(let i=0;i<3;i++){
+      const band=r.ranges?.[i];
+      cell(b.children[i+1],band?priceFmt(band[2])+"\n"+priceFmt(band[1]):"—");
+    }
+    cell(b.children[4],fixed(s.cost));
+    if(prev&&r.price!==prev.price&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+      const ink=r.price>prev.price?"#51d7a132":"#ff687e32";
+      for(const node of [h.firstElementChild,b.firstElementChild])node.animate?.([{background:ink},{background:"transparent"}],{duration:195});
+    }
+  }
   for(const b of $("ticker").querySelectorAll("button"))b.classList.toggle("active",b.dataset.key===symbol);
 }
 function price(s){
   const r=s.raw;
-  put("tickerId",r.native);put("asof",format(r.ts).slice(0,11)+" JST");
+  put("tickerId",r.broker+" "+r.native);put("asof",short(r.ts)+" JST");
   put("fresh",fresh(r)?"LIVE":"STALE");$("fresh").className="chip "+(fresh(r)?"up":"gold");
   put("price",priceFmt(r.price));put("last",priceFmt(r.price));put("chartTitle",r.symbol);
   put("move",pct(r.change,2,true));$("move").className=tone(r.change);
   html("delta",'<b class="'+tone(r.change)+'">'+pct(r.change,2,true)+'</b>　24 bars<br>EGARCH 1h　<span class="azure">'+pct(r.egarch?.[0]/r.price,3)+'</span>');
   html("priceStats",cells([["H24 high",priceFmt(r.high24)],["H24 low",priceFmt(r.low24)],["H24 DD",pct(r.dd24,2),"down"],
     ["Hurst",fmt(r.hurst,3)],["VR (8)",fmt(r.vr,3)],["Regime",esc(cap(s.regime.label)),r.state==="quiet"?"up":"gold"]]));
-  put("multiple","×"+fmt(r.cost_ratio,1));$("multiple").title="4h expected absolute move / quoted spread";
-  html("costText",'<b class="azure">±'+priceFmt(r.sigma?.[1])+'</b><br>GARCH 4h · 1σ');
+  put("multiple","×"+fmt(r.cost_ratio,2));$("multiple").title="4h expected absolute move / quoted spread";
+  html("costText",'<b class="azure">±'+priceFmt(r.sigma?.[1])+'</b><br>GARCH 4h · 暫定');
   html("costStats",cells([["Spread",fmt(r.spread,r.price<10?5:r.price<500?3:2)],["z",signed(r.z)],["ADF p",fmt(r.adf_p,3)],
     ["Vol rank","P"+fmt(100*r.rank,1),"azure"],["P > cost",pct(r.p_cost,1)],["Mode",esc((r.regime||"—").toUpperCase()),"pink"]]));
   put("fvTitle",r.symbol);
 }
 
-function markers(s){
-  const r=s.raw;
-  const related=events().filter(e=>e.ts<=r.ts&&e.symbols?.includes(r.symbol));
-  for(const [id,n,offset,tail] of [["pricePlot",136,83,36],["candlePlot",65,76,55]]){
-    const el=$(id),w=el.clientWidth,h=el.clientHeight,c=el.getContext("2d"),bars=r.h1.slice(-n), marks=new Map();
-    for(const item of related){
-      const i=bars.findIndex(b=>b[0]<=item.ts&&item.ts<b[0]+3600);
-      if(i<0)continue;
-      if(marks.get(i)?.impact!=="high")marks.set(i,item);
-    }
-    c.save();
-    for(const [i,item] of marks){
-      const x=16+(w-offset-16)*i/Math.max(1,bars.length-1),y=h-tail-5;
-      const col=item.impact==="high"?cherry:item.impact==="medium"?amber:purple;
-      c.fillStyle=col;c.strokeStyle=col+"70";c.setLineDash([2,4]);c.beginPath();c.moveTo(x,7);c.lineTo(x,y);c.stroke();
-      c.beginPath();c.moveTo(x,y-5);c.lineTo(x+4,y);c.lineTo(x,y+4);c.lineTo(x-4,y);c.fill();
-    }
-    c.restore();
-    el.title=Array.from(marks.values()).map(e=>format(e.ts)+" JST · "+e.title).join("\n");
-    el.dataset.markers=marks.size;
-  }
-}
 function fan(s){
   const r=s.raw,{w,h,line,text,path,rect,curve,dot}=plot("fanPlot");
+  const ref=$("fanReference");
+  ref.hidden=true;
   if(!r.mc?.length||!r.hist?.length){
     text("No fit · "+r.status,15,24);
     put("pathCount","—");put("mcKey","");put("mcStats","");return;
@@ -2240,6 +3151,11 @@ function fan(s){
   const terminal=r.mc.at(-1),cols=r.mc[0].slice(1).map((_,i)=>r.mc.map(q=>q[i+1]));
   const [lo,hi]=minmax([...r.paths.flat(),...cols[0],...cols[4],...r.hist.map(q=>q[0])]),pad=(hi-lo)*.055||1;
   const end=w*.704,bottom=h-24,x=span(0,24,65,end),y=span(lo-pad,hi+pad,bottom,10);
+  const close=r.h1.at(-2)?.[4],py=y(close);
+  if(py>=17&&py<=bottom){
+    ref.hidden=false;ref.style.top=py+"px";
+    ref.firstElementChild.textContent="前時終値 "+priceFmt(close)+"  "+pct(r.price/close-1,3,true);
+  }
   for(let i=0;i<6;i++){
     const v=lo+(hi-lo)*i/5;line(63,y(v),w-7,y(v),hair,.8,[3,4]);text(priceFmt(v),58,y(v)+3,muted,"right",10);
   }
@@ -2261,20 +3177,39 @@ function fan(s){
   html("mcStats",[[5,1],[50,3],[95,5]].map(([label,j])=>'<span>P'+label+' <b class="'+tone(terminal[j]-r.price)+'">'+priceFmt(terminal[j])+'</b></span>').join("")+"<span>Δ <b>"+pct(terminal[3]/r.price-1,2,true)+"</b></span>");
   $("fanPlot").title=src(r)+" · simulated price levels · "+format(r.ts)+" JST";
 }
-function drawSelected(s,full){
-  historyPlot(s);candlePlot(s);markers(s);fan(s);
+function drawSelected(s){
+  window.qpCharts.update(s,events(),fresh(s.raw));
+  fan(s);
   if(s.fitted){
-    distribution(s);probability(s);put("prob","z=0 "+pct(s.raw.p_cost,2));
-    if(full)volatilityPlot(s);
+    distribution(s);probability(s);put("prob","z=0 "+pct(s.raw.p_cost,3));
+    volatilityPlot(s);
     $("surfacePlot").title=src(s.raw)+" · "+format(s.raw.ts)+" JST · 1σ ranges\n"+s.raw.ranges.map(([h,l,u])=>h+"h  "+priceFmt(l)+" – "+priceFmt(u)).join("\n");
   }else{
     for(const id of ["volPlot","surfacePlot","probPlot"]){plot(id).text("No fit · "+s.raw.status,15,24);$(id).title=""}
     put("prob","—");
   }
-  if(full){
-    lagPlot();drawMix();
-    if(s.lag)put("pair",s.raw.symbol+" × "+s.lag.peer);
+  drawMix();
+}
+function liveLag(s){
+  lagPlot();
+  if(!s.lag)return;
+  const r=s.raw,peer=byKeyPeer(r),lead=s.lag.lag;
+  put("pair",r.symbol+" × "+s.lag.peer);
+  const ret=a=>Math.log(a.price/a.h1.at(-2)[4]);
+  const ok=fresh(r)&&fresh(peer)&&peer.h1.length>1;
+  put("lagNote",(lead===0?"同時":(lead<0?s.lag.peer:r.symbol)+" 先行")+" · "+
+    (ok?"形成中 "+pct(ret(r),3,true)+" / "+pct(ret(peer),3,true):"STALE")+" · ρ 確定足");
+  if(ok){
+    const el=$("lagPlot"),w=el.clientWidth,h=el.clientHeight,c=el.getContext("2d");
+    const vals=i=>minmax(s.lag.scatter.map(p=>p[i]));
+    const x=span(...vals(0),w*.432,w*.705),y=span(...vals(1),h-18,5);
+    el.title="水色のリングは同時点の暫定リターン。時差相関の計算外";
+    c.save();c.strokeStyle=mint;c.lineWidth=1.8;c.beginPath();
+    c.arc(Math.min(w*.706,Math.max(w*.432,x(ret(r)))),Math.min(h-18,Math.max(5,y(ret(peer)))),4,0,Math.PI*2);c.stroke();c.restore();
   }
+}
+function byKeyPeer(r){
+  return r?.lag&&window.qpRows?.find(s=>s.raw.broker===r.broker&&s.raw.symbol===r.lag.peer)?.raw;
 }
 function matrix(){
   const signature=JSON.stringify([symbol,window.qpRows?.map(s=>[s.label,s.raw.probs,fresh(s.raw)])]);
@@ -2459,11 +3394,44 @@ function graph(){
   window.qpRefreshNode?.();
 }
 function resetOOS(){
+  window.qpCharts.clear();
   // Changes to the three extra instruments must never borrow another study's validation.
   if(!DATA.symbols[symbol])return;
   const s=DATA.symbols[symbol];
   snapSelect(symbol);snapCharts();
   $("fresh").textContent="STALE";$("fresh").className="chip gold";
+}
+window.qpPlanRefresh=()=>window.qpPlans({spec,byKey,fresh,active,state,events:events(),eaList:eaList(),statusEA});
+const recentPaint=new Map();
+function finishTiming(){
+  if(!$("terminal").hidden&&pending.size&&active){
+    const samples=[...pending.values()].filter(p=>state.series[p.key]?.ts===p.tick&&fresh(state.series[p.key]));
+    const draw=Date.now()/1000;
+    requestAnimationFrame(()=>{
+      if(document.hidden||!active)return;
+      const paint=Date.now()/1000;
+      for(const p of samples){
+        const point={...p,draw,paint};
+        window.qpLatencySamples.push(point);
+        const ms=1000*(paint-p.tick);
+        const label=ms>=0&&ms<90000?"MT5→描画 約"+(ms/1000).toFixed(2)+"s":"MT5 · 時計差";
+        recentPaint.set(p.key,{paint,label});
+        if(window.qpBook&&p.key===keyFor(window.qpBook.raw))put("tickAge",label);
+      }
+      if(qpLatencySamples.length>1200)qpLatencySamples.splice(0,qpLatencySamples.length-1200);
+    });
+  }
+  pending.clear();
+}
+function tween(s){
+  if(!fresh(s?.raw)||!s.fitted)return;
+  const r=s.raw;
+  // Interpolate the probability marker and distribution band positions, not the bid or OHLC.
+  const pos=Math.max(-3,Math.min(3,r.coneZ||0)),dot=$("scenarioDot");
+  dot.hidden=false;
+  dot.style.left=(35+($("probPlot").clientWidth-47)*(pos+3)/6)+"px";
+  dot.style.top=(7+($("probPlot").clientHeight-28)*(1-qpMath.normal(pos-r.spread/r.sigma[0])))+"px";
+  dot.title="シナリオ z = "+pos.toFixed(3)+" · 前時終値比 / 1h σ";
 }
 function paint(){
   if(document.hidden)return;
@@ -2477,26 +3445,34 @@ function paint(){
     for(const id of ["symbol","reportSymbol","deskSymbol"])$(id).value=symbol;
     if(!s)resetOOS();
   }
-  if(!lastSource||sw||lastSeq!==state?.seq)overview();
-  badges(s);journal();const newsChanged=news();
-  if(s){
+  const baseChanged=modelDirty||sw||lastSeq!==state?.seq;
+  if(!lastSource||baseChanged||quoteDirty)overview();
+  badges(s);
+  const timing=s&&recentPaint.get(keyFor(s.raw));
+  put("tickAge",!fresh(s?.raw)?"MT5 · STALE":timing&&Date.now()/1000-timing.paint<=8?timing.label:"MT5→描画 計測中");
+  if(!$("plans").hidden)window.qpPlanRefresh();
+  if(baseChanged)journal();
+  const newsChanged=baseChanged&&news();
+  if(s&&!$("terminal").hidden){
     if(full||dirty.size)tables();
     if(selected)price(s);
-    if(full||dirty.size||newsChanged)modelDesk(s,full);
-    report(s);
-    if(!$("terminal").hidden){
-      if(selected||newsChanged){
-        const signature=JSON.stringify([s.label,s.raw.fit_ts,s.raw.lag?.rho,s.raw.h1.at(-1).slice(1,4)]);
-        drawSelected(s,full||signature!==lastSource);
-        lastSource=signature;
-      }
-      if(full||dirty.size)splitPlot();matrix();
+    if(selected||baseChanged)modelDesk(s,full);
+    if(selected||baseChanged)report(s);
+    if(selected||newsChanged){
+      drawSelected(s);lastSource=s.label;
+      $("scenarioDot").hidden=!fresh(s.raw)||!s.fitted;
+      tween(s);
     }
-    if(full||dirty.size||newsChanged)graph();
+    if(selected||dirty.size||newsChanged)liveLag(s);
+    if(full||dirty.size)splitPlot();matrix();
+    if(baseChanged)graph();
   }else lastSource="snapshot";
+  finishTiming();
+  quoteDirty=modelDirty=false;
   sw=false;dirty.clear();oldFocus=symbol;lastSeq=state?.seq;
   document.documentElement.dataset.live=active&&total?"mt5":"fallback";
   document.documentElement.dataset.sequence=state?.seq||0;
+  document.documentElement.dataset.quotes=state?.qseq||0;
 }
 const oldLeaderboard=leaderboard;
 leaderboard=()=>{
@@ -2541,18 +3517,21 @@ const pin={"topic": "qp-92cf0966bf888a75b793dbf75d8f7723773a", "point": "BE4JyKc
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const now=()=>Date.now()/1000;
 let state=null,endpoint="",newest=0,ctl=null,job=0,timer=0,delay=800,lastLookup=0;
-async function get(url,ms){
+let quoteCtl,quoteJob=0,quoteTimer,quotes={},missing=new Set(),session="",shown={},qseq=0;
+async function get(url,ms,meta=null){
   const controller=new AbortController();
-  ctl=controller;
+  if(meta)quoteCtl=controller;else ctl=controller;
   const deadline=setTimeout(()=>controller.abort(),ms);
   try{
     const r=await fetch(url,{method:"GET",mode:"cors",cache:"no-store",credentials:"omit",
       referrerPolicy:"no-referrer",redirect:"error",signal:controller.signal});
-    if(!r.ok||r.status===204)throw Error("unavailable");
+    if(r.status===204)return "";
+    if(!r.ok)throw Error("unavailable");
     const txt=await r.text();
+    if(meta){meta.received=now();meta.sent=Number(r.headers.get("X-Quant-Send"))}
     if(txt.length>4000000)throw Error("oversized");
     return txt;
-  }finally{clearTimeout(deadline);if(ctl===controller)ctl=null}
+  }finally{clearTimeout(deadline);if(ctl===controller)ctl=null;if(quoteCtl===controller)quoteCtl=null}
 }
 async function discover(){
   const key=await crypto.subtle.importKey("raw",bytes(pin.point),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
@@ -2575,7 +3554,7 @@ async function discover(){
 function merge(doc){
   if(!doc.series||!Number.isSafeInteger(doc.seq))throw Error("bad state");
   if(!Object.hasOwn(doc,"base"))return doc;
-  if(!state||doc.base!==state.seq||doc.seq!==state.seq+1)throw Error("sequence gap");
+  if(!state||doc.base!==state.seq||doc.seq!==state.seq+1||doc.session&&doc.session!==state.session)throw Error("sequence gap");
   const {base,removed,series,...top}=doc;
   const out={...state,...top,series:{...state.series}};
   for(const k of removed)delete out.series[k];
@@ -2586,14 +3565,66 @@ function merge(doc){
     for(const [k,value] of Object.entries(tails||{}))cur[k]=prev[k].slice(0,-1).concat([value]);
     // Frozen innovations are multiplicative until fit_ts changes. Re-centre locally.
     if(cur.ready&&cur.price!==prev.price){
-      const f=cur.price/prev.price;
-      cur.mc=prev.mc.map(([h,...row])=>[h,...row.map(v=>v*f)]);
-      cur.paths=prev.paths.map(row=>row.map(v=>v*f));
-      cur.hist=prev.hist.map(([p,n])=>[p*f,n]);
+      const base=cur.fanBase??={price:prev.price,mc:prev.mc,paths:prev.paths,hist:prev.hist};
+      const f=cur.price/base.price;
+      cur.mc=base.mc.map(([h,...row])=>[h,...row.map(v=>v*f)]);
+      cur.paths=base.paths.map(row=>row.map(v=>v*f));
+      cur.hist=base.hist.map(([p,n])=>[p*f,n]);
     }
     out.series[key]=cur;
   }
   return out
+}
+function stopQuotes(){
+  quoteJob++;clearTimeout(quoteTimer);quoteCtl?.abort();
+  quotes={};shown={};session="";qseq=0;missing.clear();
+}
+function display(keys,meta){
+  if(!state)return;
+  const changed=[],measure=[];
+  for(const k of new Set(keys)){
+    const r=state.series[k],q=quotes[k],prev=shown[k];
+    if(!r){delete shown[k];changed.push(k);continue}
+    if(meta&&prev&&q&&prev.ts>=q.ts&&prev.source_ok===r.source_ok&&!missing.has(k))continue;
+    const v=qpMath.project(r,q);
+    if(missing.has(k))v.source_ok=false;
+    v.serverShock=r.regime==="off";
+    if(meta&&v.source_ok&&v.ts===q?.ts&&v.ts>prev?.ts&&meta.sent>0){
+      measure.push({key:k,tick:v.ts,write:q.write_ts,read:q.read_ts,publish:q.publish_ts,...meta});
+    }
+    shown[k]=v;changed.push(k);
+  }
+  if(meta&&!changed.length)return;
+  const ts=Math.max(state.ts,...Object.values(shown).map(r=>r.ts));
+  window.liveApply({...state,ts,series:{...shown},model_ts:state.ts,qseq},changed,measure,!!meta);
+}
+async function pollQuotes(id){
+  if(id!==quoteJob||document.hidden||!state)return;
+  let wait=0;
+  try{
+    const meta={};
+    const txt=await get(endpoint+"/quotes.json?since="+qseq,29000,meta);
+    if(id!==quoteJob||!state)return;
+    if(txt){
+      const doc=JSON.parse(txt);
+      if(doc.session!==session||!Number.isSafeInteger(doc.seq)||!doc.quotes||now()-doc.ts>48)throw Error("quote resync");
+      const keys=Object.keys(doc.quotes);
+      if(doc.full){
+        for(const k of Object.keys(state.series))if(!doc.quotes[k]){missing.add(k);keys.push(k)}
+        quotes={};
+      }else if(doc.seq!==qseq+1)throw Error("quote gap");
+      for(const k of doc.removed||[]){missing.add(k);delete quotes[k];keys.push(k)}
+      for(const [k,v] of Object.entries(doc.quotes)){
+        if(!quotes[k]||v.ts>=quotes[k].ts){quotes[k]=v;missing.delete(k)}
+      }
+      qseq=doc.seq;
+      display(keys,{...meta,qseq});
+    }
+  }catch{
+    // Legacy server or interrupted quote lane. The independent model poll still supplies MT5.
+    wait=1800;qseq=0;
+  }
+  if(id===quoteJob)quoteTimer=setTimeout(()=>pollQuotes(id),wait);
 }
 async function pump(id){
   if(id!==job||document.hidden)return;
@@ -2605,29 +3636,33 @@ async function pump(id){
     }
     const raw=await get(endpoint+(state?"/delta.json?since="+state.seq:"/state.json"),state?29000:12000);
     if(id!==job)return;
+    if(!raw){timer=setTimeout(()=>pump(id),0);return}
     const doc=JSON.parse(raw), next=merge(doc);
     if(!Number.isFinite(next.ts)||now()-next.ts>48||next.ts-now()>10)throw Error("stale");
     state=next;delay=800;
     window.qpSequence=state.seq;
-    window.liveApply(state,Object.keys(doc.series).concat(doc.removed||[]));
-    timer=setTimeout(()=>pump(id),75);
+    const freshSession=session!==state.session;
+    if(freshSession){stopQuotes();session=state.session}
+    display(Object.keys(doc.series).concat(doc.removed||[],doc.base?[]:Object.keys(shown)));
+    if(freshSession)pollQuotes(quoteJob);
+    timer=setTimeout(()=>pump(id),0);
   }catch{
     if(id!==job||document.hidden)return;
-    state=null;window.liveOffline();
+    stopQuotes();state=null;window.liveOffline();
     if(now()-lastLookup>10||delay>=3000)endpoint="";
     timer=setTimeout(()=>pump(id),delay+Math.random()*350);
     delay=Math.min(delay*2,30000);
   }
 }
 function resume(){
-  ++job;clearTimeout(timer);ctl?.abort();state=null;
+  ++job;clearTimeout(timer);ctl?.abort();stopQuotes();state=null;
   if(document.hidden)return;
   if(now()-lastLookup>1200)endpoint="";
   delay=800;pump(job);
 }
 document.addEventListener("visibilitychange",resume);
 window.addEventListener("online",resume);
-window.addEventListener("offline",()=>{++job;ctl?.abort();clearTimeout(timer);window.liveOffline()});
+window.addEventListener("offline",()=>{++job;ctl?.abort();stopQuotes();clearTimeout(timer);window.liveOffline()});
 window.addEventListener("pageshow",e=>{if(e.persisted)resume()});
 resume();
 })();
