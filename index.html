@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; frame-src 'self'; connect-src 'none'; font-src data:; media-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; frame-src 'self'; connect-src https://scanner.tradingview.com https://api.hyperliquid.xyz https://data-api.binance.vision https://api.binance.com https://api.coinbase.com; font-src data:; media-src data:">
 <title>QUANT x EGARCH - market graph engine | knowledge graph + regime/vol simulation</title>
 <style>:root{
   color-scheme:dark;--bg:#05050c;--card:#100c1a;--line:#332841;--hair:#282037;
@@ -210,6 +210,29 @@ aside{border-left:1px solid var(--line);min-width:0;background:linear-gradient(1
   .metrics>span{padding-inline:3px}
 }
 @media(max-width:1180px){#deskTime{font-size:10px}.desk .bar small{display:none}}
+
+#livebar{background:#0b0713;border-bottom:1px solid var(--line);padding:6px 12px 8px}
+.lvTop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);white-space:nowrap}
+.lvTop time{color:var(--fg)}.lvTop b{color:var(--fg)}
+.lvDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#666;box-shadow:0 0 8px currentColor;animation:lvp 1.6s ease-in-out infinite}
+.lvDot.g{background:var(--green);color:var(--green)}.lvDot.y{background:var(--gold);color:var(--gold)}.lvDot.r{background:var(--red);color:var(--red)}
+@keyframes lvp{50%{opacity:.35}}
+.chipS{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border:1px solid #3a2a4a;border-radius:9px;font-size:11px}
+.chipS i{width:7px;height:7px;margin:0;box-shadow:none}.chipS i.g{background:var(--green)}.chipS i.y{background:var(--gold)}.chipS i.r{background:var(--red)}.chipS i.wait,.chipS i.idle{background:#666}
+.chipS em{font-style:normal;color:var(--low)}
+#lvGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:4px;margin-top:6px}
+.lvc{background:#150e21;border:1px solid #2c2139;border-radius:4px;padding:3px 6px;line-height:1.25;font-size:11px;cursor:pointer;min-width:0}
+.lvc.old{opacity:.55}
+.lvc .r1,.lvc .r2,.lvc .r3{display:flex;justify-content:space-between;gap:4px;white-space:nowrap;overflow:hidden}
+.lvc .r1 b{color:var(--fg);font-size:12px}.lvc .px{font-size:13px;color:#fff}.lvc .pc{font-size:11px}.lvc .r3{color:var(--low);font-size:10px}
+.lvc .r3 .src{overflow:hidden;text-overflow:ellipsis}
+.lvc .st{font-size:10px;padding:0 4px;border-radius:6px;background:#2a2037}
+.lvc .st.live{color:#0b0713;background:var(--green)}.lvc .st.ok{color:var(--green)}.lvc .st.dly{color:var(--gold)}.lvc .st.stale{color:#fff;background:#8a2f45}.lvc .st.wait{color:var(--low)}
+.lvc.flu1{animation:lvFu1 .6s}.lvc.flu2{animation:lvFu2 .6s}.lvc.fld1{animation:lvFd1 .6s}.lvc.fld2{animation:lvFd2 .6s}
+@keyframes lvFu1{from{background:#1f6b4d}to{background:#150e21}}@keyframes lvFu2{from{background:#1f6b4d}to{background:#150e21}}
+@keyframes lvFd1{from{background:#7a2437}to{background:#150e21}}@keyframes lvFd2{from{background:#7a2437}to{background:#150e21}}
+#liveHead{padding:2px 14px 4px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#liveHead .lh1{font-size:15px}
+.snapTag{margin-left:8px;padding:0 6px;border:1px solid #6a5420;color:var(--gold);border-radius:8px;font:10px var(--mono);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -224,10 +247,11 @@ aside{border-left:1px solid var(--line);min-width:0;background:linear-gradient(1
       <div class="sub">knowledge graph + regime/vol simulation</div></div>
   </div>
   <div class="metrics" id="metrics"></div>
-  <div class="stamp"><div class="green"><i></i> OFFLINE SNAPSHOT <b id="replay"></b></div><time id="snapshotTime"></time></div>
+  <div class="stamp"><div class="green"><i></i> ANALYTICS SNAPSHOT <b id="replay"></b></div><time id="snapshotTime"></time></div>
   <nav><button class="active" id="terminalTab">TERMINAL</button><button id="deepTab">DEEP DIVE <span>↗</span></button></nav>
 </header>
 <div id="terminal">
+<div id="livebar"><div class="lvTop"><span class="lvDot" id="lvDot"></span><b id="lvState">LIVE …</b><span>last tick <time id="lvTick">--:--:--</time> JST</span><span>last poll <time id="lvPoll">--:--:--</time></span><span id="lvSrc"></span></div><div id="lvGrid"></div></div>
 <div id="ticker"></div>
 <main>
   <div class="top">
@@ -775,7 +799,7 @@ function createGraph(graph,onAsset){
       const line=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color,transparent:true,opacity,depthWrite:false}));
       line.renderOrder=-3;group.add(line);
     }
-    cloud=makePoints([...nodes].sort((a,b)=>a.radius-b.radius));
+    const cloudList=[...nodes].sort((a,b)=>a.radius-b.radius);cloud=makePoints(cloudList);window.__g3d={nodes:nodes,cloud:cloud,list:cloudList,mark:()=>{dirty=true}};
     particles=makePoints(streams.map(()=>({pos:temp,radius:1.85,alpha:.9})));
     particles.renderOrder=2;
   }catch(error){
@@ -839,7 +863,7 @@ function createGraph(graph,onAsset){
         const f=(phase*speed+i*.617)%1;
         dot({x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,r:1.5},"#caebff");
       }
-      for(const n of nodes){ctx.shadowColor=palette[n.type];ctx.shadowBlur=n.r;ctx.globalAlpha=n.alpha;dot(n,palette[n.type])}
+      for(const n of nodes){ctx.shadowColor=n.lc||palette[n.type];ctx.shadowBlur=n.r;ctx.globalAlpha=n.alpha;dot(n,n.lc||palette[n.type])}
       ctx.shadowBlur=0;ctx.globalAlpha=1;
     }
     const focus=hover||selected;
@@ -951,7 +975,7 @@ function createGraph(graph,onAsset){
     const dt=Math.min(.08,(time-last)/1000);
     if(visible&&dt>=.032){
       last=time;
-      if(running&&!down&&!hover){phase+=dt;yaw+=dt*.036;dirty=true}
+      if(running&&!down&&!hover){phase+=dt;yaw+=dt*.036;dirty=true}if(window.__g3dTick&&window.__g3dTick(time))dirty=true;
       if(dirty)draw();
     }
     requestAnimationFrame(frame);
@@ -1421,6 +1445,304 @@ focusGraph=createGraph(GRAPH,selectSymbol);
 let resizeTimer;
 window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(allCharts,80)});
 window.qpV2Ready=true;
+</script>
+<script>
+(function(){
+"use strict";
+var boot=function(){
+var NOW=function(){return Date.now()};var T0=Date.now();
+var pad=function(n){return String(n).padStart(2,"0")};
+var jt=function(ms){var d=new Date(ms+324e5);return pad(d.getUTCHours())+":"+pad(d.getUTCMinutes())+":"+pad(d.getUTCSeconds())};
+var $=function(id){return document.getElementById(id)};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var fmtP=function(v){var n=v<10?5:v<500?3:2;return v.toLocaleString("en-US",{minimumFractionDigits:n,maximumFractionDigits:n})};
+var fmtPct=function(v){return (v>=0?"+":"")+(v*100).toFixed(3)+"%"};
+var DEFSIG={fx:.00055,cmd:.0012,idx:.0009,btc:.003};
+// ---- sources -------------------------------------------------------------
+// min/max = adaptive poll interval bounds (ms). TV's scanner itself refreshes ~every 10-15 s, so polling it faster than ~3 s buys nothing.
+var S={
+ tv:{id:"tv",name:"TradingView scanner",short:"TV",min:3000,max:30000},
+ hl:{id:"hl",name:"Hyperliquid (xyz perps)",short:"HL",min:1500,max:30000},
+ bn:{id:"bn",name:"Binance",short:"BN",min:1000,max:20000},
+ cb:{id:"cb",name:"Coinbase (BTC fallback)",short:"CB",min:2000,max:30000,fallback:true}
+};
+Object.keys(S).forEach(function(k){var s=S[k];s.v={};s.iv=s.max;s.errs=0;s.okAt=0;s.tryAt=0;s.polls=0;s.okCount=0;s.timer=0;s.act=0;s.lastErr="";s.host=0;});
+var F=function(s,k,tag,delay,proxy){return {s:s,k:k,tag:tag,delay:delay,proxy:proxy||""}};
+var INST=[
+ {id:"USDJPY",page:"USDJPY",cls:"fx",feeds:[F("tv","OANDA:USDJPY","OANDA spot","~15s"),F("hl","JPY","HL perp","~3s","perp")]},
+ {id:"EURUSD",page:"EURUSD",cls:"fx",feeds:[F("tv","OANDA:EURUSD","OANDA spot","~15s"),F("hl","EUR","HL perp","~3s","perp")]},
+ {id:"GBPUSD",page:"",cls:"fx",feeds:[F("tv","OANDA:GBPUSD","OANDA spot","~15s"),F("hl","GBP","HL perp","~3s","perp")]},
+ {id:"EURJPY",page:"EURJPY",cls:"fx",feeds:[F("tv","OANDA:EURJPY","OANDA spot","~15s"),F("hl","EUR*JPY","HL perp x-rate","~3s","perp")]},
+ {id:"GBPJPY",page:"GBPJPY",cls:"fx",feeds:[F("tv","OANDA:GBPJPY","OANDA spot","~15s"),F("hl","GBP*JPY","HL perp x-rate","~3s","perp")]},
+ {id:"AUDJPY",page:"AUDJPY",cls:"fx",feeds:[F("tv","OANDA:AUDJPY","OANDA spot","~15s")]},
+ {id:"XAUUSD",page:"GOLD",cls:"cmd",feeds:[F("tv","OANDA:XAUUSD","OANDA spot","~15s"),F("hl","GOLD","HL perp","~3s","perp"),F("bn","PAXGUSDT","Binance PAXG (gold token)","live","proxy")]},
+ {id:"US100",page:"NDX",cls:"idx",feeds:[F("tv","PEPPERSTONE:NAS100","Pepperstone CFD","~15s","CFD"),F("hl","XYZ100","HL perp","~3s","perp")]},
+ {id:"USOIL",page:"",cls:"cmd",feeds:[F("tv","TVC:USOIL","TVC WTI","~15s"),F("hl","CL","HL perp","~3s","perp")]},
+ {id:"JP225",page:"N225",cls:"idx",feeds:[F("hl","JP225","HL perp 24h","~3s","perp"),F("tv","TVC:NI225","TVC cash index","~15s")]},
+ {id:"DE40",page:"",cls:"idx",feeds:[F("tv","OANDA:DE30EUR","OANDA CFD","~15s","CFD"),F("tv","XETR:DAX","XETR DAX (delayed)","delayed")]},
+ {id:"BTCUSD",page:"BTCUSD",cls:"btc",feeds:[F("bn","BTCUSDT","Binance BTC/USDT","live"),F("cb","BTC-USD","Coinbase","~1s"),F("tv","BITSTAMP:BTCUSD","Bitstamp via TV","~15s")]},
+ {id:"SPX",page:"SPX",cls:"idx",feeds:[F("hl","SP500","HL perp 24h","~3s","perp"),F("tv","SP:SPX","S&P 500 (delayed)","delayed")]},
+ {id:"DJI",page:"DJI",cls:"idx",feeds:[F("tv","OANDA:US30USD","OANDA CFD","~15s","CFD"),F("tv","TVC:DJI","TVC cash index","~15s")]}
+];
+var TVKEYS=[];INST.forEach(function(i){i.feeds.forEach(function(f){if(f.s==="tv"&&TVKEYS.indexOf(f.k)<0)TVKEYS.push(f.k)})});
+var byPage={};
+INST.forEach(function(i){
+ i.fi=-1;i.px=NaN;i.prev=NaN;i.base=NaN;i.pct=0;i.heat=0;i.heatAt=NOW();i.lastChange=NOW();i.lastTs=0;i.hist=[];i.flash=0;i.tickAt=0;i.status="wait";i.dir=0;i.ratio=1;i.nTicks=0;
+ var snap=i.page&&typeof DATA!=="undefined"&&DATA.symbols[i.page];
+ i.sig=(snap&&snap.expected_vol&&snap.expected_vol.egarch_1h>0)?snap.expected_vol.egarch_1h:DEFSIG[i.cls];
+ if(i.page)byPage[i.page]=i;
+});
+// ---- helpers ---------------------------------------------------------------
+function fresh(s){return NOW()-s.okAt<Math.max(20000,3*s.iv+7000)}
+function getVal(f){
+ var s=S[f.s];
+ if(f.k.indexOf("*")>0){var p=f.k.split("*"),a=s.v[p[0]],b=s.v[p[1]];if(!a||!b)return null;return {px:a.px*b.px,ts:Math.min(a.ts,b.ts),mode:"streaming"}}
+ return s.v[f.k]||null;
+}
+function delayLabel(i){
+ var f=i.feeds[i.fi];if(!f)return "";
+ var v=getVal(f);
+ if(v&&v.mode&&v.mode.indexOf("delayed_streaming_")===0){var m=Math.round(+v.mode.split("_").pop()/60);return "delayed "+m+"m"}
+ return f.delay;
+}
+function fetchT(url,opt,ms){
+ var c=typeof AbortController!=="undefined"?new AbortController():null;
+ var t=setTimeout(function(){if(c)c.abort()},ms||7000);
+ opt=opt||{};if(c)opt.signal=c.signal;opt.cache="no-store";
+ return fetch(url,opt).then(function(r){clearTimeout(t);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()},function(e){clearTimeout(t);throw e});
+}
+var FETCH={
+ tv:function(){
+  return fetchT("https://scanner.tradingview.com/global/scan",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({symbols:{tickers:TVKEYS},columns:["close","update_mode"]})}).then(function(j){
+   var n=0,ts=NOW();(j.data||[]).forEach(function(x){var px=+x.d[0];if(isFinite(px)&&px>0){S.tv.v[x.s]={px:px,ts:ts,mode:x.d[1]};n++}});
+   if(!n)throw new Error("empty");
+  });
+ },
+ hl:function(){
+  return fetchT("https://api.hyperliquid.xyz/info",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"allMids",dex:"xyz"})}).then(function(j){
+   var n=0,ts=NOW();Object.keys(j).forEach(function(k){var px=+j[k];if(isFinite(px)&&px>0){S.hl.v[k.replace("xyz:","")]={px:px,ts:ts,mode:"streaming"};n++}});
+   if(!n)throw new Error("empty");
+  });
+ },
+ bn:function(){
+  var hosts=["https://data-api.binance.vision","https://api.binance.com"],h=hosts[S.bn.host%2];
+  return fetchT(h+"/api/v3/ticker/price?symbols="+encodeURIComponent('["BTCUSDT","PAXGUSDT"]')).then(function(j){
+   var n=0,ts=NOW();j.forEach(function(x){var px=+x.price;if(isFinite(px)&&px>0){S.bn.v[x.symbol]={px:px,ts:ts,mode:"streaming"};n++}});
+   if(!n)throw new Error("empty");
+  },function(e){S.bn.host++;throw e});
+ },
+ cb:function(){
+  return fetchT("https://api.coinbase.com/v2/prices/BTC-USD/spot").then(function(j){
+   var px=+j.data.amount;if(!(px>0))throw new Error("empty");S.cb.v["BTC-USD"]={px:px,ts:NOW(),mode:"streaming"};
+  });
+ }
+};
+// ---- per-instrument state machine ----------------------------------------------
+function step(i){
+ var now=NOW(),fi=-1,v=null;
+ for(var j=0;j<i.feeds.length;j++){
+  var f=i.feeds[j],s=S[f.s];
+  if(!s.okAt)continue;
+  var x=getVal(f);
+  if(x&&now-x.ts<Math.max(20000,3*s.iv+7000)){fi=j;v=x;break}
+ }
+ i.heat*=Math.exp(-(now-i.heatAt)/25000);i.heatAt=now;
+ if(fi<0){i.status="stale";return}
+ if(fi!==i.fi){ // (re)baseline when the underlying feed changes, so a basis jump is never shown as a move
+  i.fi=fi;i.base=v.px;i.prev=v.px;i.px=v.px;i.pct=0;i.lastChange=now;i.lastTs=v.ts;i.hist=[];i.dir=0;i.firstAt=now;
+ }else if(v.ts!==i.lastTs){
+  i.lastTs=v.ts;
+  if(v.px!==i.prev){
+   var r=Math.log(v.px/i.prev),dtc=clamp((now-i.lastChange)/1000,1,120);
+   var z=Math.abs(r)/(i.sig*Math.sqrt(dtc/3600));
+   i.heat=Math.max(i.heat,Math.min(z,6));
+   i.hist.push([now,r*r,dtc]);
+   while(i.hist.length&&now-i.hist[0][0]>300000)i.hist.shift();
+   i.dir=r>0?1:-1;i.flash=now;i.tickAt=now;i.nTicks++;
+   i.prev=v.px;i.px=v.px;i.lastChange=now;i.pct=v.px/i.base-1;
+   i.dirtyG=true;
+  }
+ }
+ var sd=0,sr=0;i.hist.forEach(function(h){sr+=h[1];sd+=h[2]});
+ i.ratio=sd>=30?clamp(Math.sqrt(sr/sd*3600)/i.sig,0,20):1;
+ var f2=i.feeds[fi];
+ i.status=(delayLabel(i).indexOf("delayed")===0)?"dly":"ok";
+}
+// ---- adaptive scheduler ---------------------------------------------------------
+function needed(s){
+ if(!s.fallback)return true;
+ var b=INST.filter(function(i){return i.feeds[0].s==="bn"})[0];
+ return !(S.bn.okAt&&fresh(S.bn));
+}
+function interval(s){
+ var act=0;
+ INST.forEach(function(i){if(i.fi>=0&&i.feeds[i.fi].s===s.id)act=Math.max(act,i.heat)});
+ if(NOW()-T0<25000)act=Math.max(act,2.5);   // warm-up: start fast for the first 25s, then let price action decide
+ s.act=act;
+ var iv=clamp(s.max/(1+3*act),s.min,s.max);   // calm -> max (10-30s) ; moving -> min (1-3s)
+ if(s.errs>0)iv=Math.min(120000,Math.max(iv,s.min)*Math.pow(2,Math.min(s.errs,5)));  // exponential back-off on errors
+ if(document.hidden)iv=Math.max(iv,60000);       // hidden tab -> slow poll
+ return iv*(0.94+Math.random()*0.12);
+}
+function run(s){
+ s.timer=0;
+ var again=function(){s.iv=interval(s);s.timer=setTimeout(function(){run(s)},s.iv)};
+ if(!needed(s)){s.iv=15000;s.timer=setTimeout(function(){run(s)},s.iv);return}
+ s.tryAt=NOW();s.polls++;
+ var p;try{p=FETCH[s.id]()}catch(e){p=Promise.reject(e)}
+ p.then(function(){s.okAt=NOW();s.okCount++;s.errs=0;s.lastErr=""},function(e){s.errs++;s.lastErr=String(e&&e.message||e)}).then(function(){
+  try{INST.forEach(step);apply();render()}catch(e){}
+  again();
+ });
+}
+// ---- 3D graph drive ---------------------------------------------------------------
+var G=null,GI=null;
+function hex(c){return "#"+c.map(function(x){return pad(Math.round(clamp(x,0,1)*255).toString(16))}).join("")}
+function initG(){
+ if(G||!window.__g3d)return;
+ var g=window.__g3d,col=g.cloud.geometry.attributes.color,sz=g.cloud.geometry.attributes.size;
+ GI={};
+ g.list.forEach(function(n,idx){
+  var key=n.type==="Asset"?n.id:(n.type==="Cohort"?n.symbol:null);
+  if(!key||!byPage[key])return;
+  var e=GI[key]||(GI[key]={a:[],c:[]});
+  var rec={n:n,idx:idx,c0:[col.array[3*idx],col.array[3*idx+1],col.array[3*idx+2]],r0:n.radius};
+  (n.type==="Asset"?e.a:e.c).push(rec);
+ });
+ G={g:g,col:col,sz:sz};
+}
+var GRN=[.318,.843,.631],RED=[1,.408,.494],WHT=[1,1,1];
+function mixc(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+function setNode(rec,c,rad){
+ var a=G.col.array,i=rec.idx;a[3*i]=c[0];a[3*i+1]=c[1];a[3*i+2]=c[2];
+ G.sz.array[i]=rad;rec.n.radius=rad;rec.n.lc=hex(c);
+}
+function applyG(i,withCohorts,now){
+ if(!G||!i.page||!GI[i.page]||!isFinite(i.px))return;
+ var e=GI[i.page],t=clamp(Math.abs(i.pct)/(2.5*i.sig),0,1),tgt=i.pct>=0?GRN:RED;
+ var fl=i.flash&&now-i.flash<700?1-(now-i.flash)/700:0;
+ var grow=1+.45*clamp(i.heat/3,0,1)+.35*clamp((i.ratio-1)/2,0,1)+.6*fl;
+ e.a.forEach(function(r){
+  var c=mixc(r.c0,tgt,i.nTicks?.25+.75*t:0);if(fl>0)c=mixc(c,WHT,.85*fl);
+  setNode(r,c,r.r0*grow);
+ });
+ if(withCohorts)e.c.forEach(function(r){setNode(r,mixc(r.c0,tgt,i.nTicks?.55*t:0),r.r0)});
+}
+function apply(){
+ initG();if(!G)return;
+ var now=NOW(),any=false;
+ INST.forEach(function(i){if(i.dirtyG||i.heatDirty){applyG(i,true,now);i.dirtyG=false;any=true}});
+ if(any){G.col.needsUpdate=true;G.sz.needsUpdate=true;G.g.mark()}
+}
+window.__g3dTick=function(time){
+ if(!G)return false;
+ var now=NOW(),act=false;
+ INST.forEach(function(i){
+  if(i.flash&&now-i.flash<760&&i.page){applyG(i,false,now);act=true}
+  else if(i.flash&&!i.flashDone&&i.page){applyG(i,false,now);i.flashDone=false;i.flash=0;act=true}
+ });
+ if(act){G.col.needsUpdate=true;G.sz.needsUpdate=true}
+ return act;
+};
+// ---- DOM ------------------------------------------------------------------------------
+var raf=0;
+function render(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;try{paint()}catch(e){}})}
+var cards={},lastTxt={};
+function setT(el,key,txt,cls){if(lastTxt[key]!==txt){lastTxt[key]=txt;el.textContent=txt}if(cls!==undefined&&lastTxt[key+"c"]!==cls){lastTxt[key+"c"]=cls;el.className=cls}}
+function buildGrid(){
+ var grid=$("lvGrid");if(!grid||grid.children.length)return;
+ grid.innerHTML=INST.map(function(i){return '<div class="lvc" id="lv_'+i.id+'" data-k="'+i.id+'"><div class="r1"><b>'+i.id+'</b><span class="st"></span></div><div class="r2"><span class="px">--</span><span class="pc">--</span></div><div class="r3"><span class="src"></span><span class="rv"></span></div></div>'}).join("");
+ INST.forEach(function(i){var c=$("lv_"+i.id);cards[i.id]={c:c,st:c.querySelector(".st"),px:c.querySelector(".px"),pc:c.querySelector(".pc"),src:c.querySelector(".src"),rv:c.querySelector(".rv"),a:0};
+  c.onclick=function(){if(i.page&&typeof selectSymbol==="function")selectSymbol(i.page)}});
+}
+function statusOf(i){
+ if(i.fi<0||i.status==="stale"||i.status==="wait")return i.status==="wait"?"wait":"stale";
+ return i.status;
+}
+function paint(){
+ buildGrid();
+ var now=NOW(),nOk=0,lastTick=0;
+ INST.forEach(function(i){
+  var st=statusOf(i),k=cards[i.id],f=i.feeds[i.fi];
+  if(st==="ok"||st==="dly")nOk++;
+  if(i.tickAt>lastTick)lastTick=i.tickAt;
+  var up=isFinite(i.px);
+  var label=st==="stale"?"stale":st==="wait"?"…":(st==="dly"?delayLabel(i):(f.delay==="live"?"live":f.delay));
+  var cls=st==="ok"?(f.delay==="live"?"st live":"st ok"):st==="dly"?"st dly":"st "+(st==="wait"?"wait":"stale");
+  setT(k.st,i.id+"st",label,cls);
+  setT(k.px,i.id+"px",up?fmtP(i.px):"--");
+  var tone=i.pct>0?"pc up":i.pct<0?"pc down":"pc dim";
+  setT(k.pc,i.id+"pc",up?fmtPct(i.pct):"--",tone);
+  var srcTxt=f?(f.tag+(f.proxy?" ·"+f.proxy:"")):(i.px?"last known":"");
+  setT(k.src,i.id+"src",srcTxt);
+  setT(k.rv,i.id+"rv",i.hist.length>2?"σ×"+i.ratio.toFixed(1):"");
+  k.c.className="lvc"+(st==="stale"?" old":"")+(i.flash&&now-i.flash<600?(" fl"+(i.dir>0?"u":"d")+(i.nTicks%2?"1":"2")):"");
+  k.c.title=i.id+" · "+(f?f.tag+" · delay "+delayLabel(i):"no fresh source")+(i.sig?" · EGARCH σ1h "+(i.sig*100).toFixed(3)+"%":"")+" · RV/EGARCH "+i.ratio.toFixed(2)+" · ticks "+i.nTicks;
+ });
+ var tot=INST.length,state=nOk===tot?"LIVE":nOk>=tot*.6?"PARTIAL":nOk>0?"DEGRADED":"STALE";
+ var dot=$("lvDot");dot.className="lvDot "+(nOk===tot?"g":nOk>=tot*.6?"y":"r");
+ setT($("lvState"),"state",state+" "+nOk+"/"+tot);
+ setT($("lvTick"),"tick",lastTick?jt(lastTick):"--:--:--");
+ var polled=Math.max.apply(null,Object.keys(S).map(function(k){return S[k].okAt}));
+ setT($("lvPoll"),"poll",polled?jt(polled):"--:--:--");
+ $("lvSrc").innerHTML=Object.keys(S).map(function(k){
+  var s=S[k],ok=s.okAt&&fresh(s),cls=!s.okAt?"wait":ok?(s.errs?"y":"g"):"r";
+  if(s.fallback&&!needed(s)&&s.okAt===0)cls="idle";
+  var ivs=(s.iv/1000).toFixed(s.iv<10000?1:0)+"s";
+  return '<span class="chipS" title="'+s.name+' · polls '+s.polls+' · ok '+s.okCount+(s.lastErr?' · last error: '+s.lastErr:'')+'"><i class="'+cls+'"></i>'+s.short+' <em>'+(cls==="idle"?"standby":(ok?ivs:(s.okAt?"stale":"…")))+'</em></span>';
+ }).join("")+(document.hidden?'<span class="chipS">tab hidden · slow</span>':"");
+ // page-level prices
+ var tk=$("ticker");
+ INST.forEach(function(i){
+  if(!i.page||!isFinite(i.px))return;
+  var b=tk&&tk.querySelector('button[data-key="'+i.page+'"]');if(!b)return;
+  var sp=b.querySelectorAll("span");if(sp.length<2)return;
+  setT(sp[0],"t"+i.id+"p",fmtP(i.px),(i.pct>0?"up":i.pct<0?"down":"dim")+(statusOf(i)==="stale"?" old":""));
+  setT(sp[1],"t"+i.id+"d",fmtPct(i.pct),"delta "+(i.pct>0?"up":i.pct<0?"down":"dim"));
+  b.title=i.page+" · LIVE "+i.id+" · "+(i.feeds[i.fi]?i.feeds[i.fi].tag+" "+delayLabel(i):"stale")+" · % since page load";
+ });
+ head();
+ var ft=document.querySelector("footer .green");if(ft)setT(ft,"ft","● Live feed "+nOk+"/"+tot+" · analytics = snapshot");
+}
+function head(){
+ var sec=document.querySelector(".top section"),i=byPage[symbol];if(!sec)return;
+ var h=$("liveHead");
+ if(!h){h=document.createElement("div");h.id="liveHead";var hd=sec.querySelector(".headline");hd.parentNode.insertBefore(h,hd.nextSibling)}
+ if(!i||!isFinite(i.px)){setT(h,"lh","no live source for this symbol","");return}
+ var f=i.feeds[i.fi];
+ h.innerHTML='<b class="lh1 '+(i.pct>0?"up":i.pct<0?"down":"dim")+'">LIVE '+fmtP(i.px)+'</b> <span class="'+(i.pct>0?"up":i.pct<0?"down":"dim")+'">'+fmtPct(i.pct)+'</span> <span class="dim">since load · '+i.id+' · '+(f?f.tag+' '+delayLabel(i):'stale')+' · RV/EGARCH ×'+i.ratio.toFixed(1)+'</span>';
+}
+// wrap price panel so the live line survives symbol switches
+if(typeof pricePanel==="function"){var _pp=pricePanel;pricePanel=function(s){_pp(s);try{head()}catch(e){}}}
+// ---- labels ------------------------------------------------------------------------------
+(function(){
+ var t="SNAP "+jt(Date.parse(DATA.generated_at)).slice(0,5)+" JST";
+ var names=["COST EDGE","FAIR VALUE","MONTE CARLO","LEAD","MODEL DESK","MODEL WHEEL","QUANT-BOT","DECISION TREE","LEADERBOARD","REGIME MIX","VOL MATRIX","Simulation","ReportAgent","AGENT ACTIONS","SYSTEM DASHBOARD"];
+ Array.prototype.forEach.call(document.querySelectorAll(".bar h2,.row h3,.row h4,.side>h4"),function(h){
+  var x=h.textContent;if(names.some(function(n){return x.indexOf(n)>=0})){
+   var s=document.createElement("span");s.className="snapTag";s.textContent=t;s.title="EGARCH / EA / model panels are a frozen snapshot (generated "+DATA.generated_at+"), not live";h.parentNode.insertBefore(s,h.nextSibling);
+  }
+ });
+ var cl=$("entityTicker");if(cl)cl.textContent="LIVE price feed ON · node colour = % since page load · size = realised vol vs EGARCH · flash = tick";
+})();
+// ---- start --------------------------------------------------------------------------------
+window.__live={S:S,INST:INST,paint:paint,step:step};
+buildGrid();
+var order=["bn","hl","tv","cb"];
+order.forEach(function(k,n){var s=S[k];s.iv=s.min;s.timer=setTimeout(function(){run(s)},60+n*120)});
+document.addEventListener("visibilitychange",function(){
+ if(document.hidden)return;
+ order.forEach(function(k){var s=S[k];if(NOW()-s.tryAt>1500){clearTimeout(s.timer);run(s)}});
+});
+setInterval(function(){try{INST.forEach(step);render()}catch(e){}},2000); // refresh stale labels / flash decay without a fetch
+};
+function wait(n){
+ if(window.qpV2Ready&&window.__g3d)return boot();
+ if(n>200)return boot();
+ setTimeout(function(){wait(n+1)},50);
+}
+try{wait(0)}catch(e){}
+})();
 </script>
 </body>
 </html>
