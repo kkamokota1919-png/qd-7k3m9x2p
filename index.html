@@ -636,6 +636,17 @@ aside{border-left:1px solid var(--line);min-width:0;background:linear-gradient(1
 #trades #trState .stamp{font-size:11px}
 #trades .pos{border-left-color:#52e4bf}
 @media(max-width:810px){#trades .pair{grid-template-columns:1fr}#trades{padding:10px}#trades article{padding:12px}header nav{flex-wrap:wrap;max-width:100%}header nav button{font-size:10px;padding:6px 4px;flex:1 1 auto}}
+
+#trades #curve{margin:0 auto 14px;box-sizing:border-box;width:100%;max-width:620px;background:linear-gradient(150deg,#211932,#100d19);border-color:#514265}
+#curve button{font:650 13px system-ui;color:#c4b9d7;background:#161120;padding:8px 11px;border:1px solid #4d405f;border-radius:7px;cursor:pointer}
+#curve button+button{margin-left:4px}
+#curve button[aria-pressed=true]{background:#94e9f7;color:#12212c;border-color:#94e9f7}
+#curve .summary{margin:14px 0 6px}
+#curve .right{text-align:right;font-size:13px}
+#trades #curve strong{font:700 25px/1.35 system-ui}
+#curve svg{display:block;width:100%;overflow:visible;font:11px system-ui;font-variant-numeric:tabular-nums;margin:5px 0 9px}
+#trades #curve .asof{display:block;border-top:1px solid #413450;padding-top:8px}
+#trades #curve .stamp{font-size:11px}
 </style></head>
 <body>
 <header>
@@ -3765,7 +3776,7 @@ function panel(k,x){
  (x.fills.length>4?'<details><summary>さらに '+(x.fills.length-4)+'件</summary>'+x.fills.slice(4).map(z=>deal(z,"fills")).join("")+'</details>':x.fills.length?'':'<small>該当なし</small>')+
  '<h3>ペーパー約定　/　シミュレーション</h3>'+rows("paper");
 }
-let data,busy=false,url="",last=0,timer;
+let data,busy=false,url="",seen={trades:0,equity:0},timer;
 function render(d){
  el("trState").classList.remove("warn");
  const opened=brokers.map(k=>el("tr"+k)?.querySelector("details")?.open);
@@ -3785,22 +3796,120 @@ async function get(u){
  const body=await r.text();if(body.length>500000)throw Error();return body;
  }finally{clearTimeout(limit)}
 }
-async function discover(){
+async function discover(channel="trades"){
  const key=await crypto.subtle.importKey("raw",bytes(pin.point),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
- const raw=await get("https://ntfy.sh/"+pin.topic+"-trades/json?poll=1&since=2h");
- let best=last,target="";
+ const raw=await get("https://ntfy.sh/"+pin.topic+"-"+channel+"/json?poll=1&since=2h");
+ let best=seen[channel],target="";
  for(const line of raw.trim().split("\n").slice(-180).reverse()){
   try{
    const m=/^([0-9]{10}) (https:\/\/[a-z0-9-]{5,100}\.trycloudflare\.com) ([A-Za-z0-9+/]{86}==)$/.exec(JSON.parse(line).message);
    if(!m||+m[1]<best||age(+m[1])>7200||age(+m[1])< -90)continue;
-   if(await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,bytes(m[3]),new TextEncoder().encode("trades-v1 "+m[1]+" "+m[2]))){best=+m[1];target=m[2]}
+   if(await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,bytes(m[3]),new TextEncoder().encode(channel+"-v1 "+m[1]+" "+m[2]))){best=+m[1];target=m[2]}
   }catch{}
  }
- if(!target)throw Error();last=best;return target;
+ if(!target)throw Error();seen[channel]=best;return target;
 }
+const chart=document.createElement("article");
+chart.id="curve";
+el("trState").after(chart);
+chart.innerHTML='<div class="pairrow"><div><button data-choice="OANDA">OANDA</button><button data-choice="XS">XS</button></div><div><button data-choice="today">本日</button><button data-choice="week">7日</button></div></div><div id="curvePlot">損益を確認中…</div>';
+let broker="OANDA",period="today",book,failed=false;
+const colors={plan:"#51dfc0",EA:"#76b5ff",nb6:"#e1a0ff",paper:"#ffc476",other:"#c6c1d8"};
+const amount=n=>(Math.round(n)>0?"+":"")+cash(n);
+const hm=t=>clock(t).slice(6,11);
+const label=(x,y,s,anchor="start",color="#c7bdd7")=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+color+'">'+s+'</text>';
+const line=(x,y,X,Y,color,w=1,dash="")=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'" />';
+const dot=(x,y,c,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+const svg=(h,s,desc)=>'<svg role="img" aria-label="'+desc+'" viewBox="0 0 338 '+h+'">'+s+'</svg>';
+function graph(rows,mode,start,end,q){
+ const risk=mode==="risk",week=mode==="week",paper=mode==="paper";
+ const values=rows.map(r=>r[1]);
+ if(risk)values.push(q.target,q.floor);
+ if(!week)values.push(0);
+ let lo=Math.min(...values),hi=Math.max(...values);
+ if(hi===lo){hi++;lo--}
+ const left=risk?147:week?78:57,right=331,top=12,bottom=risk?62:paper?45:145;
+ const X=t=>left+(right-left)*(week?Math.floor((t-start)/86400)/6:(t-start)/Math.max(1,end-start));
+ const Y=v=>top+(bottom-top)*(hi-v)/(hi-lo);
+ let g="";
+ if(risk){
+   for(const [v,c,name] of [[q.target,"#51dfc0","目標 +2%"],[q.floor,"#ff89a9","DD 20%"]]){
+     g+=line(left,Y(v),right,Y(v),c,1.4,"4 2")+label(0,Y(v)+4,name+"  "+amount(v),"start",c);
+   }
+ }else{
+   for(const v of [hi,lo, ...(!week&&lo<0&&hi>0?[0]:[])]){
+     g+=line(left,Y(v),right,Y(v),v===0?"#786b89":"#393046",1,"3 3");
+     if(v!==0||Math.min(Y(0)-top,bottom-Y(0))>13)
+       g+=label(left-6,Y(v)+4,paper?v.toFixed(1):Math.round(v).toLocaleString("ja-JP"),"end");
+   }
+   if(week)rows.forEach(([t])=>{g+=label(X(t),bottom+19,clock(t).slice(3,5)+"日","middle")});
+   else if(!paper)for(let i=0;i<=3;i++) {
+     const t=start+(end-start)*i/3;
+     g+=label(X(t),bottom+19,hm(t),i===0?"start":i===3?"end":"middle");
+   }
+ }
+ let prev;
+ rows.forEach(([t,v,layer],i)=>{
+   const x=X(t),y=Y(v),c=paper?colors.paper:colors[layer]||colors.other,last=i===rows.length-1;
+   if(prev){
+     const [px,py,pt]=prev;
+     if(week){
+       if(Math.floor((t+32400)/86400)-Math.floor((pt+32400)/86400)===1)g+=line(px,py,x,y,"#83d9ff",2);
+     }else{
+       g+=line(px,py,x,py,c,risk||paper?1:2)+line(x,py,x,y,c,risk||paper?1:2,last&&!paper?"3 2":"");
+     }
+   }
+   if(!risk&&!paper)g+='<g><title>'+clock(t)+' '+(layer||"")+' '+cash(v)+'</title>'+dot(x,y,c,last?4:2.4)+'</g>';
+   if(last)g+=dot(x,y,"#fff",risk||paper?2.4:2);
+   prev=[x,y,t];
+ });
+ return svg(bottom+(risk?10:paper?8:25),g,week?"日別の有効証拠金（円）":paper?"紙の累積損益（bp × 倍率）":risk?"目標とピークDD下限（円）":"累積実現損益と含み損益（円）");
+}
+function draw(){
+ for(const b of chart.querySelectorAll("button"))b.setAttribute("aria-pressed",[broker,period].includes(b.dataset.choice));
+ const plot=el("curvePlot"),q=book?.[broker];
+ if(book)plot.dataset.ts=book.ts;
+ if(!q){plot.textContent=book||failed?"損益の照合待ち · 自動再取得":"損益を確認中…";return}
+ const total=q.pts.at(-1)?.[1]??0,net=total+q.floating,week=period==="week";
+ const end=Math.max(q.mark,q.at,q.pts.at(-1)?.[0]||0),start=book.start;
+ const rows=[[start,0,"other"],...q.pts,[end,net,q.owner]];
+ const legend=Object.keys(colors).filter(k=>k!=="other"&&k!=="paper").map(k=>'<span style="color:'+colors[k]+'">━ '+k+'</span>').join("　");
+ let html=(failed?'<div class="warn">前回取得値 · 再接続中</div>':'')+
+ '<div class="pairrow summary"><div><small>'+broker+' · '+(week?'有効証拠金':'本日損益')+'</small><strong class="'+(week?'':tone(net))+'">'+(week?cash(q.base+net):amount(net))+'</strong></div>'+
+ '<div class="right">'+(week?'直近7日 · JST':'実現 '+amount(total)+'<br>含み '+amount(q.floating))+'</div></div>';
+ if(week){
+   html+=graph(q.days,"week",start-6*86400,end,q)+'<small>各日の最終記録（円） · 本日は直近値</small>';
+ }else{
+   html+='<small>'+legend+'　● 直近</small>'+graph(rows,"today",start,end,q)+
+   '<small>全体（円） · ピークからのDD下限</small>'+graph(rows,"risk",start,end,q);
+   if(q.paper?.length)html+='<div class="pairrow"><small style="color:'+colors.paper+'">━ paper　別集計</small><small>'+q.paper.at(-1)[1].toFixed(2)+' bp × 倍率</small></div>'+graph([[start,0,"paper"],...q.paper],"paper",start,book.ts,q);
+ }
+ plot.innerHTML=html+'<small class="asof">照合 '+stamp(q.at,370).replace(clock(q.at),clock(q.at).slice(6))+(q.estimate?' · 含み推定 '+stamp(q.mark,35).replace(clock(q.mark),clock(q.mark).slice(6)):' · 照合時の評価額')+'</small>';
+}
+chart.onclick=e=>{
+ const v=e.target.dataset.choice;
+ if(!v)return;
+ if(brokers.includes(v))broker=v;else period=v;
+ draw();
+};
+let curveUrl="",curveBusy=false;
+async function refreshCurve(){
+ if(curveBusy)return;
+ curveBusy=true;
+ try{
+   curveUrl=curveUrl||await discover("equity");
+   const raw=await get(curveUrl+"/equity.json");
+   if(/[<>&]|\\/.test(raw))throw Error();
+   const d=JSON.parse(raw);
+   if(!Number.isFinite(d.ts)||age(d.ts)>75||age(d.ts)<-20)throw Error();
+   book=d;failed=false;
+ }catch{curveUrl="";failed=true}
+ finally{curveBusy=false;draw()}
+}
+draw();
 async function load(){
  if(busy||document.hidden)return;
- busy=true;clearTimeout(timer);let wait=10;
+ busy=true;clearTimeout(timer);refreshCurve();let wait=10;
  try{
  url=url||await discover();
  const raw=await get(url+"/trades.json");
