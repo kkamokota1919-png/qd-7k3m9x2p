@@ -599,7 +599,44 @@ aside{border-left:1px solid var(--line);min-width:0;background:linear-gradient(1
 @media(prefers-reduced-motion:reduce){.levelScale>*,.factor>div b{transition:none}}
 
 </style>
-</head>
+<style>#trades{max-width:1230px;margin:auto;padding:16px;color:#36263e;font:14px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#trades[hidden]{display:none!important}
+#trades .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#trades article{background:#fffdf9;border:1px solid #dcd4df;border-radius:12px;padding:16px;min-width:0}
+#trades h2,#trades h3,#trades summary{color:#40284b;font-weight:750;margin:0}
+#trades h2{font:700 23px/1.3 monospace}
+#trades h3,#trades summary{font-size:14px;margin-top:18px;letter-spacing:.04em}
+#trades summary{cursor:pointer}
+#trades .strip,#trades .pairrow{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#trades .strip{margin-bottom:14px}
+#trades small,#trades .muted{font-size:12px;color:#695a70}
+#trades .metrics{background:#f2edf6;display:grid;grid-template-columns:1fr 1fr .78fr;padding:12px 9px;border-radius:8px;margin:12px 0 4px}
+#trades strong{font-size:clamp(16px,2vw,22px);display:block}
+#trades .gain{color:#006c56}
+#trades .loss{color:#b51e4d}
+#trades .deal{padding:9px 0;border-top:1px solid #e7dfea;overflow-wrap:anywhere}
+#trades .pos{border-left:3px solid #3e967e;padding-left:10px;margin-top:6px}
+#trades .tag{border-radius:4px;background:#eee9f4;padding:2px 6px;font:600 12px/1.5 monospace}
+#trades .spot{font:700 16px monospace}
+#trades .stamp{font:12px/1.6 monospace}
+#trades .warn{color:#a83b13;font-weight:bold}
+#trades{color:#eee5fa}
+#trades article{background:#15101f;border-color:#46364e;scroll-margin-top:140px}
+#trades h2,#trades h3,#trades summary,#trades b,#trades strong{color:#f4efff}
+#trades .metrics,#trades .tag{background:#292036}
+#trades .deal{border-color:#42354d}
+#trades small,#trades .muted,#trades .stamp{color:#bfb1d1}
+#trades .gain{color:#52e4bf}
+#trades .loss{color:#ff789c}
+#trades .warn{color:#ffb575}
+#trades .strip{margin:0 0 4px}
+#trades .strip button{color:#71e5fa;background:#241931;border:1px solid #49365c;padding:7px 12px;border-radius:6px}
+#trades #trState{display:block;margin-bottom:10px}
+#trades #trState .stamp,#trades article .stamp{display:inline;white-space:nowrap}
+#trades #trState .stamp{font-size:11px}
+#trades .pos{border-left-color:#52e4bf}
+@media(max-width:810px){#trades .pair{grid-template-columns:1fr}#trades{padding:10px}#trades article{padding:12px}header nav{flex-wrap:wrap;max-width:100%}header nav button{font-size:10px;padding:6px 4px;flex:1 1 auto}}
+</style></head>
 <body>
 <header>
   <div class="brand">
@@ -613,9 +650,15 @@ aside{border-left:1px solid var(--line);min-width:0;background:linear-gradient(1
   </div>
   <div class="metrics" id="metrics"></div>
   <div class="stamp"><div class="green"><i></i> <span id="streamStatus">STALE · SNAPSHOT</span> <b id="replay"></b></div><time id="snapshotTime"></time></div>
-  <nav><button class="active" id="terminalTab">TERMINAL</button><button id="deepTab" title="Yahoo OOS snapshot">DEEP DIVE <span>↗</span></button><button id="planTab">TRADE PLAN</button><button id="guideTab">読み方</button></nav>
+  <nav><button class="active" id="terminalTab">TERMINAL</button><button id="deepTab" title="Yahoo OOS snapshot">DEEP DIVE <span>↗</span></button><button id="tradesTab">TRADES</button><button id="planTab">TRADE PLAN</button><button id="guideTab">読み方</button></nav>
 </header>
-<main id="plans" hidden>
+<main id="trades" hidden>
+    <div class="strip"><b>MT5 DEMO　/　JST</b><div><button data-jump="OANDA">OANDA ↓</button> <button data-jump="XS">XS ↓</button></div></div>
+    <small id="trState">配信確認中…</small>
+    <div class="pair"><article id="trOANDA">OANDA</article><article id="trXS">XS</article></div>
+    <p class="muted">時刻は JST。口座照合は約5分ごと。気配推定は照合後の価格変化を反映。手法の照合ができない場合は — を表示。<br>TERMINAL のチャートで ▲ 新規買い・▼ 新規売り・◆ 決済を表示（デモ直近20件）。</p>
+    </main>
+    <main id="plans" hidden>
   <section>
     <div class="bar planBar"><h2>TRADE PLAN <small>売買シナリオ</small></h2><select id="planSelect" aria-label="プランの銘柄"></select>
       <button class="chip" id="goChart">チャートへ ↗</button><button class="chip" id="planOverview">一覧へ ↓</button>
@@ -2710,6 +2753,20 @@ class Chart {
       if(this.key!==key||!$("candleKey").innerHTML){$("candleKey").innerHTML=key;this.key=key}
     }
     const marks=new Map(),r=this.book.raw;
+    let hits=0;
+    for(const z of window.tradeBook?.[r.broker]?.fills||[]){
+      if(z[0]!==r.native)continue;
+      const at=shown.findIndex(b=>b[0]<=z[6]&&z[6]<b[0]+periods[this.tf]);
+      if(at<0)continue;
+      const px=x(first+at),py=clamp(y(z[3]),16,base-7);
+      const buy=z[1]==="BUY",entry=z[7]==="新規";
+      c.save();c.translate(px,py);c.beginPath();
+      if(entry){const a=buy?1:-1;c.moveTo(0,-6*a);c.lineTo(6,5*a);c.lineTo(-6,5*a)}
+      else{c.moveTo(0,-6);c.lineTo(5,0);c.lineTo(0,6);c.lineTo(-5,0)}
+      c.closePath();c.lineWidth=2;c.strokeStyle="#fff";c.stroke();
+      c.fillStyle=entry?(buy?"#007d64":"#bc214f"):"#6d31be";c.fill();c.restore();hits++;
+    }
+    el.dataset.tradeMarks=hits;
     for(const e of this.events){
       if(e.ts>r.ts||!e.symbols?.includes(r.symbol))continue;
       const j=shown.findIndex(b=>b[0]<=e.ts&&e.ts<b[0]+periods[this.tf]);
@@ -3668,5 +3725,98 @@ resume();
 })();
 
 </script>
-</body>
+<script>(()=>{
+"use strict";
+const el=id=>document.getElementById(id),root=el("trades"),tab=el("tradesTab"),brokers=["OANDA","XS"];
+const others=["terminalTab","deepTab","planTab"];
+for(const b of root.querySelectorAll("[data-jump]"))b.onclick=()=>el("tr"+b.dataset.jump).scrollIntoView();
+for(const id of others)el(id).addEventListener("click",()=>{root.hidden=true;tab.classList.remove("active")},true);
+tab.onclick=()=>{
+ for(const id of others)el(id).classList.remove("active");
+ for(const id of ["terminal","deep","plans"])el(id).hidden=true;
+ root.hidden=false;tab.classList.add("active");window.scrollTo(0,0);
+ if(!busy&&(!data||age(data.ts)>10))load();
+};
+const clock=t=>t?new Date((t+32400)*1000).toISOString().slice(5,19).replace("T"," "):"—";
+const age=t=>Date.now()/1000-t;
+const cash=n=>Math.round(n).toLocaleString("ja-JP")+"円";
+const tone=n=>n<0?"loss":n>0?"gain":"";
+const stamp=(t,limit)=>'<span class="stamp '+(age(t)>limit?'warn':'')+'">'+clock(t)+(age(t)>limit?' 遅延':'')+'</span>';
+const sym=s=>s.replace(/s$/,"");
+function deal(z,group){
+ const [s,side,v,price,layer,m,a,b,pl,mark]=z,fill=group==="fills"||group==="paper",paper=group==="paper";
+ return '<div class="deal '+group+'"><div class="pairrow"><b class="spot">'+sym(s)+' <span class="'+(side.startsWith("BUY")?"gain":"loss")+'">'+side+'</span></b><b>'+v.toFixed(2)+(paper?' 倍':' lot')+' @ '+price+'</b></div>'+
+ '<div class="pairrow"><small>'+layer+' · '+m+'</small>'+(fill?'<span class="tag">'+b+' '+clock(a)+'</span>':'<span>SL '+(a||"—")+'　TP '+(b||"—")+'</span>')+'</div>'+
+ (group==="pos"?'<div class="pairrow"><b class="'+tone(pl)+'">含み '+cash(pl)+'</b><small>'+(mark?'気配推定 '+stamp(mark,35):'口座照合時')+'</small></div>':'')+'</div>';
+}
+function panel(k,x){
+ if(!x)return '<h2>'+k+'</h2>取得不可';
+ const {risk:r,team:t,nb:n,supervisor:u}=x;
+ const rows=g=>x[g].map(z=>deal(z,g)).join("")||'<small>該当なし</small>';
+ const cost=g=>{const q=x.cost?.[g];return q?q[1].toFixed(3)+' / '+q[2].toFixed(3)+'　'+(q[2]>0?(100*q[1]/q[2]).toFixed(1)+'%':'—')+'（'+q[0]+'件）':'集計なし'};
+ return '<div class="pairrow"><h2>'+k+'</h2><small>口座照合 '+stamp(x.asof,370)+'</small></div>'+
+ (r?'<div class="metrics"><div><small>本日実現</small><strong class="'+tone(r[1])+'">'+cash(r[1])+'</strong></div><div><small>目標 2%</small><strong>'+cash(r[2])+'</strong></div><div><small>ピークDD</small><strong>'+r[3].toFixed(2)+'%</strong></div></div><div class="pairrow"><small>目標まで '+cash(Math.max(0,r[2]-r[1]))+'</small>'+stamp(r[0],150)+'</div>':'<p>本日損益 未取得</p>')+
+ '<h3>保有　'+x.pos.length+'</h3>'+rows("pos")+'<h3>待機注文　'+x.orders.length+'</h3>'+rows("orders")+
+ '<h3>スプレッド費用 / 粗利益</h3><div class="pairrow">デモ <b>'+cost('demo')+'</b></div><div class="pairrow">paper <b>'+cost('paper')+'</b></div><small>本日記録分 · デモは bp × lot、紙は bp × 倍率</small>'+
+ '<h3>NB6　/　トーナメント</h3><div>判定 '+n[1]+'銘柄 · 実現 '+cash(n[2])+'　'+stamp(n[0],370)+'</div>'+
+ (t?'選抜 '+t[1]+'案 · 実績 '+t[3]+'手法 · 首位 '+t[2]+'<br><small>選考 '+stamp(t[0],140)+'</small>':'選考未取得')+
+ (u?'<div class="muted">監督 '+u[1]+'銘柄中 OFF '+u[2]+' · 昇格 '+u[3]+'　'+stamp(u[0],600)+'</div>':'')+
+ '<h3>直近の約定　/　デモ</h3>'+x.fills.slice(0,4).map(z=>deal(z,"fills")).join("")+
+ (x.fills.length>4?'<details><summary>さらに '+(x.fills.length-4)+'件</summary>'+x.fills.slice(4).map(z=>deal(z,"fills")).join("")+'</details>':x.fills.length?'':'<small>該当なし</small>')+
+ '<h3>ペーパー約定　/　シミュレーション</h3>'+rows("paper");
+}
+let data,busy=false,url="",last=0,timer;
+function render(d){
+ el("trState").classList.remove("warn");
+ const opened=brokers.map(k=>el("tr"+k)?.querySelector("details")?.open);
+ el("trState").innerHTML='配信 '+stamp(d.ts,65)+'　NB6 '+stamp(d.feed,45)+'　集計 '+stamp(d.digest,180)+'　約'+d.wait+'秒更新';
+ brokers.forEach((k,i)=>{
+ const box=el("tr"+k);box.innerHTML=panel(k,d[k]);
+ const more=box.querySelector("details");if(more&&opened[i])more.open=true;
+ });
+}
+const pin={"topic": "qp-92cf0966bf888a75b793dbf75d8f7723773a", "point": "BE4JyKcZmUHUotG1OZa2MGY+mqNhqw0KD+FnfmiTcsD8R83C9rNbcjAes6Zd70tVs4hvA0jf+YP5HUGFGfeu2fc="};
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function get(u){
+ const ctrl=new AbortController(),limit=setTimeout(()=>ctrl.abort(),12000);
+ try{
+ const r=await fetch(u,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",signal:ctrl.signal});
+ if(!r.ok)throw Error();
+ const body=await r.text();if(body.length>500000)throw Error();return body;
+ }finally{clearTimeout(limit)}
+}
+async function discover(){
+ const key=await crypto.subtle.importKey("raw",bytes(pin.point),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+ const raw=await get("https://ntfy.sh/"+pin.topic+"-trades/json?poll=1&since=2h");
+ let best=last,target="";
+ for(const line of raw.trim().split("\n").slice(-180).reverse()){
+  try{
+   const m=/^([0-9]{10}) (https:\/\/[a-z0-9-]{5,100}\.trycloudflare\.com) ([A-Za-z0-9+/]{86}==)$/.exec(JSON.parse(line).message);
+   if(!m||+m[1]<best||age(+m[1])>7200||age(+m[1])< -90)continue;
+   if(await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,bytes(m[3]),new TextEncoder().encode("trades-v1 "+m[1]+" "+m[2]))){best=+m[1];target=m[2]}
+  }catch{}
+ }
+ if(!target)throw Error();last=best;return target;
+}
+async function load(){
+ if(busy||document.hidden)return;
+ busy=true;clearTimeout(timer);let wait=10;
+ try{
+ url=url||await discover();
+ const raw=await get(url+"/trades.json");
+ if(/[<>&]|\\/.test(raw))throw Error();
+ const d=JSON.parse(raw);
+ if(!Number.isFinite(d.ts)||age(d.ts)>75||age(d.ts)<-20)throw Error();
+ render(d);data=d;window.tradeBook=d;wait=d.wait===45?45:10;
+ }catch{
+ url="";window.tradeBook=null;
+ el("trState").textContent="配信確認中 · 自動再接続"+(data?" ／ 前回取得 "+clock(data.ts)+"（過去値）":"");
+ el("trState").classList.add("warn");
+ }finally{busy=false;timer=setTimeout(load,wait*1000)}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+if(location.hash==="#trades")tab.click();
+load();
+})();
+</script></body>
 </html>
